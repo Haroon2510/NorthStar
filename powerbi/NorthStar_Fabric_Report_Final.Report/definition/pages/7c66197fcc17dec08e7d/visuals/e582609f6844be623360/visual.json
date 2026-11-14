@@ -1,0 +1,135 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "e582609f6844be623360",
+  "position": {
+    "x": 10,
+    "y": 460,
+    "z": 7,
+    "height": 420,
+    "width": 780,
+    "tabOrder": 7
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dim_date"
+                    }
+                  },
+                  "Property": "CalendarDate"
+                }
+              },
+              "queryRef": "dim_date.CalendarDate",
+              "nativeQueryRef": "CalendarDate",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_purchase_orders"
+                    }
+                  },
+                  "Property": "Ordered Value Rolling 12M"
+                }
+              },
+              "queryRef": "fact_purchase_orders.Ordered Value Rolling 12M",
+              "nativeQueryRef": "Ordered Value Rolling 12M"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_purchase_orders"
+                    }
+                  },
+                  "Property": "Ordered Value Previous Year"
+                }
+              },
+              "queryRef": "fact_purchase_orders.Ordered Value Previous Year",
+              "nativeQueryRef": "Ordered Value Previous Year"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "dim_date"
+                  }
+                },
+                "Property": "CalendarDate"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "afedece88bc05eb7e0b7",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_date"
+              }
+            },
+            "Property": "CalendarDate"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "7e2854e52d4d43a3ed90",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_purchase_orders"
+              }
+            },
+            "Property": "Ordered Value Rolling 12M"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "0b3b6ef34b3eccda8806",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_purchase_orders"
+              }
+            },
+            "Property": "Ordered Value Previous Year"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

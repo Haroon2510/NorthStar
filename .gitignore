@@ -1,0 +1,27 @@
+# Power BI local and recovery state
+**/.pbi/
+*.pbix
+*.pbit
+*.abf
+
+# Raw or exported data
+*.csv
+*.xlsx
+*.xls
+*.parquet
+*.zip
+
+# Credentials and local configuration
+*.env
+*.secret
+*.key
+*.pem
+*connection*.json
+*credentials*.json
+
+# Common editor and OS files
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

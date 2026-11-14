@@ -1,0 +1,74 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "cfa04fca80ad7e6b8077",
+  "position": {
+    "x": 610,
+    "y": 240,
+    "z": 4,
+    "height": 180,
+    "width": 280,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_purchase_orders"
+                    }
+                  },
+                  "Property": "Open Purchase Orders"
+                }
+              },
+              "queryRef": "fact_purchase_orders.Open Purchase Orders",
+              "nativeQueryRef": "Open Purchase Orders"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_purchase_orders"
+                  }
+                },
+                "Property": "Open Purchase Orders"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "5efb829fe37d728d25a6",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_purchase_orders"
+              }
+            },
+            "Property": "Open Purchase Orders"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

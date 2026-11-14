@@ -1,0 +1,163 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "37e919e4e4b9b388b0e9",
+  "position": {
+    "x": 10,
+    "y": 460,
+    "z": 7,
+    "height": 420,
+    "width": 780,
+    "tabOrder": 7
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_inventory_snapshot"
+                    }
+                  },
+                  "Property": "InventoryStatus"
+                }
+              },
+              "queryRef": "fact_inventory_snapshot.InventoryStatus",
+              "nativeQueryRef": "InventoryStatus",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_inventory_snapshot"
+                    }
+                  },
+                  "Property": "Total On Hand Qty"
+                }
+              },
+              "queryRef": "fact_inventory_snapshot.Total On Hand Qty",
+              "nativeQueryRef": "Total On Hand Qty"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_inventory_snapshot"
+                    }
+                  },
+                  "Property": "Total Available Qty"
+                }
+              },
+              "queryRef": "fact_inventory_snapshot.Total Available Qty",
+              "nativeQueryRef": "Total Available Qty"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_inventory_snapshot"
+                    }
+                  },
+                  "Property": "Total Reserved Qty"
+                }
+              },
+              "queryRef": "fact_inventory_snapshot.Total Reserved Qty",
+              "nativeQueryRef": "Total Reserved Qty"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_inventory_snapshot"
+                  }
+                },
+                "Property": "Total On Hand Qty"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "fd59564f306c1ae0bd1c",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_inventory_snapshot"
+              }
+            },
+            "Property": "InventoryStatus"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "9b22c6f89607bda0299d",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_inventory_snapshot"
+              }
+            },
+            "Property": "Total On Hand Qty"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "a0503b14d8d050e0d4ed",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_inventory_snapshot"
+              }
+            },
+            "Property": "Total Available Qty"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "402249a67b2ae4b14756",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_inventory_snapshot"
+              }
+            },
+            "Property": "Total Reserved Qty"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

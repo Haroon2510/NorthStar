@@ -1,0 +1,9 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definitionProperties/2.0.0/schema.json",
+  "version": "4.0",
+  "datasetReference": {
+    "byConnection": {
+      "connectionString": "Data Source=powerbi://api.powerbi.com/v1.0/3c1b50dc-7762-4609-a8e7-8d731e74e26e/NorthStar-Fabric-DEV;initial catalog=\"NorthStar Gold Semantic Model\";access mode=readonly;integrated security=ClaimsToken;semanticmodelid=f802dd71-b524-46dd-9874-02f3d2b87b14"
+    }
+  }
+}

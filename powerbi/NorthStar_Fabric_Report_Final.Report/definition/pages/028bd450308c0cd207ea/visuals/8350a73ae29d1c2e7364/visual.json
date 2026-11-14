@@ -1,0 +1,74 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "8350a73ae29d1c2e7364",
+  "position": {
+    "x": 310,
+    "y": 240,
+    "z": 3,
+    "height": 180,
+    "width": 280,
+    "tabOrder": 3
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_inventory_snapshot"
+                    }
+                  },
+                  "Property": "Stock Availability %"
+                }
+              },
+              "queryRef": "fact_inventory_snapshot.Stock Availability %",
+              "nativeQueryRef": "Stock Availability %"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_inventory_snapshot"
+                  }
+                },
+                "Property": "Stock Availability %"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "d72984d3c7e30c315136",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_inventory_snapshot"
+              }
+            },
+            "Property": "Stock Availability %"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}

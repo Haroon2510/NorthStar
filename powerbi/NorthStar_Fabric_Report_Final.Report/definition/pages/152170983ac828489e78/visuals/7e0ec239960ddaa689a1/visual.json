@@ -1,0 +1,107 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "7e0ec239960ddaa689a1",
+  "position": {
+    "x": 800,
+    "y": 460,
+    "z": 6,
+    "height": 420,
+    "width": 400,
+    "tabOrder": 6
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_inventory_snapshot"
+                    }
+                  },
+                  "Property": "InventoryStatus"
+                }
+              },
+              "queryRef": "fact_inventory_snapshot.InventoryStatus",
+              "nativeQueryRef": "InventoryStatus",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_inventory_snapshot"
+                    }
+                  },
+                  "Property": "Available Stock Value"
+                }
+              },
+              "queryRef": "fact_inventory_snapshot.Available Stock Value",
+              "nativeQueryRef": "Available Stock Value"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "fact_inventory_snapshot"
+                  }
+                },
+                "Property": "Available Stock Value"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "e78196a78a7d09626389",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_inventory_snapshot"
+              }
+            },
+            "Property": "InventoryStatus"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "dff9616f564c725300c5",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "fact_inventory_snapshot"
+              }
+            },
+            "Property": "Available Stock Value"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
+  }
+}
