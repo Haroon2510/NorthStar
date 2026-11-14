@@ -16,16 +16,18 @@ Excel + Azure Blob + Azure SQL + on-prem SQL Server + optional REST API
        Power BI report, security roles, and operations
 ```
 
-## Completed deliverables
+## Implemented deliverables
 
-- Five-source ingestion design with Fabric pipelines and an on-premises data gateway
-- Medallion architecture using Bronze, Silver, and Gold layers
+- Five-source ingestion design, saved source connections, a six-activity Bronze pipeline, and an on-premises data gateway
+- Gold Lakehouse/Direct Lake analytics layer; the Silver/Gold transformation notebook remains a documented production-hardening item
 - Gold semantic model with 8 tables, 13 relationships, and 55 explicit DAX measures
 - Five-page Power BI report: Executive Overview, Inventory & Procurement, Logistics Performance, Forecast & Detail, and Supplier Performance
 - NorthStar Retail branding, logo, and custom professional theme
 - Static supplier RLS demonstration and customer-table OLS validation
 - Live-connected PBIP report package for source control
 - Operational cost control for Fabric F2 and Azure SQL serverless
+
+The complete evidence-based status, including the empty notebook placeholder, absent pipeline schedule, optional API, ten-week forecast, and app/endorsement backlog, is recorded in `docs/END_TO_END_PROJECT_HANDBOOK.md`.
 
 ## Validated model totals
 
@@ -47,6 +49,9 @@ Excel + Azure Blob + Azure SQL + on-prem SQL Server + optional REST API
 ## Repository contents
 
 - `powerbi/` — source-controllable PBIP report definitions (local settings excluded)
+- `docs/END_TO_END_PROJECT_HANDBOOK.md` — complete source-to-report implementation record, verified gaps, refresh, governance, and operations
+- `docs/DAX_MEASURE_CATALOG.md` — catalog of all 55 explicit measures and representative DAX patterns
+- `docs/REPORT_AND_DECISION_CATALOG.md` — all report visuals, KPIs, slicers, and business decisions
 - `docs/PROJECT_COMPLETION.md` — scope, architecture, implementation, and business impact
 - `docs/VALIDATION_RESULTS.md` — semantic-model and security acceptance results
 - `docs/OPERATIONS_RUNBOOK.md` — safe start, refresh, validation, and shutdown procedure
