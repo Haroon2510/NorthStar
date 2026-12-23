@@ -10,4 +10,6 @@ The Blob sales partitions and Excel source are not yet visible as Bronze tables.
 
 `validation/audit_sales_source.py` audits the 36 prepared monthly sales CSVs locally before upload. It prints aggregate counts and quality exceptions without writing source data. On 23 December 2026, it confirmed 60,000 rows across 36 partitions, 28 duplicate SalesLineID rows, 60 blank CustomerID values, 41 Channel values with surrounding spaces, and 31 negative quantities. The raw net-sales sum is ₹2,001,657,449; it is **not** a curated sales KPI because duplicates and returns remain in the source.
 
+The script also accepts `--combined-output` to create one upload-ready CSV outside the partitioned sales tree. A 60,000-row copy named `sales_all_2023_2025.csv` was prepared in the original local `02_azure_blob` source folder. Upload **either** that file to `northstar-raw/sales/` **or** the 36 partitioned files, never both, because the copy activity reads the `sales` folder recursively. The combined file is a practical ingestion fallback; the original year/month files remain the preferred partitioning exercise.
+
 Do not commit source datasets, HR salary or National ID data, connection secrets, or gateway recovery keys.

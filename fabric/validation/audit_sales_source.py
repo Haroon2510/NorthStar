@@ -87,8 +87,43 @@ def audit(root: Path) -> dict:
     }
 
 
+def combine(root: Path, output: Path) -> int:
+    """Create one upload-ready CSV from the partitioned source without changing it."""
+    paths = sorted(root.glob("year=*/month=*/*.csv"))
+    if not paths:
+        raise ValueError(f"No partitioned sales CSVs found under {root}")
+    if output.exists():
+        raise FileExistsError(f"Refusing to overwrite {output}")
+    if root in output.parents:
+        raise ValueError("Place the combined file outside the partitioned sales tree")
+
+    count = 0
+    expected = None
+    with output.open("x", encoding="utf-8", newline="") as target:
+        writer = None
+        for path in paths:
+            with path.open("r", encoding="utf-8-sig", newline="") as source:
+                reader = csv.DictReader(source)
+                if expected is None:
+                    expected = reader.fieldnames
+                    writer = csv.DictWriter(target, fieldnames=expected)
+                    writer.writeheader()
+                elif reader.fieldnames != expected:
+                    raise ValueError(f"Column mismatch in {path}")
+                for row in reader:
+                    writer.writerow(row)
+                    count += 1
+    return count
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sales_root", type=Path)
+    parser.add_argument("--combined-output", type=Path,
+                        help="Optional one-file upload copy outside the sales partition tree")
     args = parser.parse_args()
-    print(json.dumps(audit(args.sales_root), indent=2))
+    summary = audit(args.sales_root)
+    if args.combined_output:
+        summary["combined_rows"] = combine(args.sales_root, args.combined_output)
+        summary["combined_output"] = str(args.combined_output)
+    print(json.dumps(summary, indent=2))
