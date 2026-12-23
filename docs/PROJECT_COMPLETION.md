@@ -46,3 +46,5 @@ The solution creates a single view of procurement, inventory, and logistics perf
 ## Completion status
 
 The semantic model, explicit measures, security demonstrations, branded report, validation, PBIP packaging, and operational cost controls are complete. The Lakehouse audit and calendar repair are also complete. The full evidence-based backlog is recorded in `END_TO_END_PROJECT_HANDBOOK.md`: reproducible Silver/Gold transformations, scheduled orchestration, one-year forecast extension, API ingestion, Power BI app publishing, sensitivity labels, and endorsement remain pending.
+
+On 23 December 2026, the Azure `northstar-raw` container was checked directly. It contains `customers.csv` but no `sales/` folder. The 36 prepared monthly sales CSVs remain in the local project source folder. The Azure portal upload dialog supports an `Upload to folder` value of `sales`, but the Chrome browser extension did not pass the selected local files to the portal. Sales ingestion therefore remains pending; the `Copy_Blob_Sales_To_Bronze` pipeline activity is deactivated. The F2 capacity `northstarfabricf2` was confirmed **Paused** after the audit to control cost.
