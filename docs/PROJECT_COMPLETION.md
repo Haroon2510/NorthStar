@@ -19,7 +19,7 @@ NorthStar Retail required a unified decision-support solution for inventory avai
 1. Fabric workspace `NorthStar-Fabric-DEV` was assigned to the Central India F2 capacity.
 2. Connections were created for Azure Blob, Azure SQL, local SQL Server through the on-premises gateway, and the local Excel folder.
 3. Data Factory pipeline `pl_ingest_northstar` contains six copy/snapshot activities designed to load the sources into a Bronze Lakehouse landing area.
-4. The required Silver-layer rules are documented, but the live `Notebook 1` still contains only the default placeholder cell and must be implemented before production orchestration is complete.
+4. Existing Silver tables are populated. On 23 December 2026, `Notebook 1` was replaced with `nb_northstar_lakehouse_audit`, which validates Bronze, Silver, and Gold and repairs a missing calendar year. A reproducible Bronze-to-Silver-to-Gold transformation chain is still required before production orchestration is complete.
 5. Gold-layer tables are available for analytics with conformed dimensions and three fact areas: inventory, purchase orders, and shipments.
 6. A Direct Lake semantic model was built with 8 tables, 13 relationships, and 55 explicit DAX measures.
 7. The report was designed with a NorthStar Retail logo, custom theme, date slicers, KPI cards, trend and comparison visuals, matrices, and forecast/detail analysis.
@@ -45,4 +45,4 @@ The solution creates a single view of procurement, inventory, and logistics perf
 
 ## Completion status
 
-The semantic model, explicit measures, security demonstrations, branded report, validation, PBIP packaging, and operational cost controls are complete. The full evidence-based backlog is recorded in `END_TO_END_PROJECT_HANDBOOK.md`: notebook implementation, scheduled orchestration, one-year forecast extension, API ingestion, Power BI app publishing, sensitivity labels, and endorsement remain pending.
+The semantic model, explicit measures, security demonstrations, branded report, validation, PBIP packaging, and operational cost controls are complete. The Lakehouse audit and calendar repair are also complete. The full evidence-based backlog is recorded in `END_TO_END_PROJECT_HANDBOOK.md`: reproducible Silver/Gold transformations, scheduled orchestration, one-year forecast extension, API ingestion, Power BI app publishing, sensitivity labels, and endorsement remain pending.

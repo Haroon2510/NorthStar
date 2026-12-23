@@ -1,6 +1,6 @@
 # NorthStar Retail — Microsoft Fabric Analytics
 
-An end-to-end Microsoft Fabric and Power BI portfolio project for retail inventory, procurement, logistics, supplier performance, and one-year forecasting.
+An end-to-end Microsoft Fabric and Power BI portfolio project for retail inventory, procurement, logistics, supplier performance, and forecasting.
 
 ## Solution architecture
 
@@ -19,7 +19,7 @@ Excel + Azure Blob + Azure SQL + on-prem SQL Server + optional REST API
 ## Implemented deliverables
 
 - Five-source ingestion design, saved source connections, a six-activity Bronze pipeline, and an on-premises data gateway
-- Gold Lakehouse/Direct Lake analytics layer; the Silver/Gold transformation notebook remains a documented production-hardening item
+- Existing Bronze, Silver, and Gold Lakehouse tables, plus a live Fabric audit notebook that checks counts, keys, and model relationships
 - Gold semantic model with 8 tables, 13 relationships, and 55 explicit DAX measures
 - Five-page Power BI report: Executive Overview, Inventory & Procurement, Logistics Performance, Forecast & Detail, and Supplier Performance
 - NorthStar Retail branding, logo, and custom professional theme
@@ -27,7 +27,7 @@ Excel + Azure Blob + Azure SQL + on-prem SQL Server + optional REST API
 - Live-connected PBIP report package for source control
 - Operational cost control for Fabric F2 and Azure SQL serverless
 
-The complete evidence-based status, including the empty notebook placeholder, absent pipeline schedule, optional API, ten-week forecast, and app/endorsement backlog, is recorded in `docs/END_TO_END_PROJECT_HANDBOOK.md`.
+The live notebook placeholder was replaced on 23 December 2026. The transformation and orchestration backlog, optional API, forecast extension, and app/governance work are still tracked in `docs/END_TO_END_PROJECT_HANDBOOK.md` and the current validation addendum in `docs/VALIDATION_RESULTS.md`.
 
 ## Validated model totals
 

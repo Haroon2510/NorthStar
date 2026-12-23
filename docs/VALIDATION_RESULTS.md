@@ -57,3 +57,18 @@ Role: `Operations_OLS`
 ## Report verification
 
 All five report pages opened against the live semantic model. Branding, logo, explicit-measure visuals, supplier ranking, the supplier matrix, and date slicing were visible. The final report was saved as `NorthStar_Fabric_Report_Final.pbip`.
+
+## Live Lakehouse validation and repair — 23 December 2026
+
+The Fabric notebook `nb_northstar_lakehouse_audit` ran against `lh_northstar` in `NorthStar-Fabric-DEV`. It found all 16 expected tables: four Bronze, four Silver, and eight Gold. The operational Bronze-to-Silver checks passed with matching row counts and no null or duplicate Silver keys:
+
+| Dataset | Bronze rows | Silver rows | Null keys | Duplicate keys |
+|---|---:|---:|---:|---:|
+| Customers | 15,000 | 15,000 | 0 | 0 |
+| Inventory | 7,500 | 7,500 | 0 | 0 |
+| Shipments | 15,000 | 15,000 | 0 | 0 |
+| Supplier purchase orders | 5,000 | 5,000 | 0 | 0 |
+
+The first Gold foreign-key audit passed eight of nine checked links. `fact_shipments[ShipDateKey]` had 4,915 rows without a matching `dim_date[DateKey]`, because the date dimension started at 2024-01-01 while shipment history started at 2023-01-01. The notebook appended 365 missing 2023 dates using the existing date-dimension schema. A follow-up check reported 1,826 calendar rows, zero orphan ship dates, and zero duplicate date keys.
+
+The earlier 1,461-row calendar figure above is the **pre-repair** semantic-model baseline. The Direct Lake model and report should be checked for the new dates after Fabric metadata synchronization; that step is not yet evidenced here.

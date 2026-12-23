@@ -13,6 +13,12 @@ The document deliberately distinguishes four states:
 
 This distinction prevents planned work from being presented as completed work.
 
+### Live status update — 23 December 2026
+
+The original notebook placeholder and 1,461-row date dimension described later in this historical handbook are now superseded. The live `nb_northstar_lakehouse_audit` notebook in `NorthStar-Fabric-DEV` ran seven cells successfully against `lh_northstar`. It verified four Bronze, four Silver, and eight Gold tables. All four operational Bronze-to-Silver count and key checks passed. Its Gold audit found 4,915 shipment rows whose 2023 `ShipDateKey` was absent from `dim_date`; 365 calendar dates were appended. A clean rerun passed all checked Gold relationships and reported 1,826 calendar rows, zero orphan ship dates, and zero duplicate calendar keys. The notebook is source-exported in `fabric/notebooks/`.
+
+The pipeline still contains six copy/snapshot activities. `Copy_Blob_Sales_To_Bronze` is deactivated, and the pipeline has no configured schedule. Sales and Excel Bronze tables were not present in the audited Lakehouse. The notebook is a validation and repair artifact; production Silver/Gold transformation, incremental loads, forecast extension, API ingestion, and application/governance work remain open.
+
 ## 2. Business case
 
 NorthStar Retail needs one decision-support solution for inventory availability, procurement, supplier performance, shipment execution, freight cost, returns, and forward planning. The source data is distributed across files, cloud databases, Azure Storage, and an on-premises operational database.
