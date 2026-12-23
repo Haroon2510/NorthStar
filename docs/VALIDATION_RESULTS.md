@@ -72,3 +72,9 @@ The Fabric notebook `nb_northstar_lakehouse_audit` ran against `lh_northstar` in
 The first Gold foreign-key audit passed eight of nine checked links. `fact_shipments[ShipDateKey]` had 4,915 rows without a matching `dim_date[DateKey]`, because the date dimension started at 2024-01-01 while shipment history started at 2023-01-01. The notebook appended 365 missing 2023 dates using the existing date-dimension schema. A follow-up check reported 1,826 calendar rows, zero orphan ship dates, and zero duplicate date keys.
 
 The earlier 1,461-row calendar figure above is the **pre-repair** semantic-model baseline. The Direct Lake model and report should be checked for the new dates after Fabric metadata synchronization; that step is not yet evidenced here.
+
+## Prepared sales source audit — 23 December 2026
+
+The local audit read the original `02_azure_blob/sales/year=*/month=*/*.csv` files without modifying them. It confirmed 36 files, 36 date partitions, and 60,000 raw rows from 2023-01-01 through 2025-12-28. All order dates matched their file partitions. It found 28 duplicate SalesLineID rows, 60 blank CustomerID values, 41 Channel values with surrounding spaces, and 31 negative quantities. These are expected Silver-layer transformation cases. The raw NetSalesINR sum of ₹2,001,657,449 has not been deduplicated or adjusted for returns and should not be presented as an approved KPI.
+
+The files are not yet uploaded to Azure Blob, and the sales copy activity remains deactivated. No sales Bronze, Silver, or Gold result has been validated in Fabric.

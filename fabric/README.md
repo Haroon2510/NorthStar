@@ -8,4 +8,6 @@ On 23 December 2026, the live Lakehouse contained four Bronze tables, four Silve
 
 The Blob sales partitions and Excel source are not yet visible as Bronze tables. No sales fact or API promotion table is present in the audited Lakehouse. The existing Silver and Gold transformations still need reproducible, scheduled notebook or pipeline steps.
 
+`validation/audit_sales_source.py` audits the 36 prepared monthly sales CSVs locally before upload. It prints aggregate counts and quality exceptions without writing source data. On 23 December 2026, it confirmed 60,000 rows across 36 partitions, 28 duplicate SalesLineID rows, 60 blank CustomerID values, 41 Channel values with surrounding spaces, and 31 negative quantities. The raw net-sales sum is ₹2,001,657,449; it is **not** a curated sales KPI because duplicates and returns remain in the source.
+
 Do not commit source datasets, HR salary or National ID data, connection secrets, or gateway recovery keys.
