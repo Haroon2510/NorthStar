@@ -78,3 +78,12 @@ The earlier 1,461-row calendar figure above is the **pre-repair** semantic-model
 The local audit read the original `02_azure_blob/sales/year=*/month=*/*.csv` files without modifying them. It confirmed 36 files, 36 date partitions, and 60,000 raw rows from 2023-01-01 through 2025-12-28. All order dates matched their file partitions. It found 28 duplicate SalesLineID rows, 60 blank CustomerID values, 41 Channel values with surrounding spaces, and 31 negative quantities. These are expected Silver-layer transformation cases. The raw NetSalesINR sum of ₹2,001,657,449 has not been deduplicated or adjusted for returns and should not be presented as an approved KPI.
 
 The files are not yet uploaded to Azure Blob, and the sales copy activity remains deactivated. No sales Bronze, Silver, or Gold result has been validated in Fabric.
+
+## Live continuation — 24 December 2026
+
+- Azure storage account `northstarstgdev`, container `northstar-raw`, was inspected again. The container still showed only `customers.csv`; no `sales/` folder or sales CSV was visible.
+- `northstarfabricf2` was resumed to **Active** for the Fabric checks and confirmed **Paused** afterward.
+- The standard on-premises gateway Windows service (`PBIEgwService`) was **Running** with Automatic startup. In `pl_ingest_northstar`, the deactivated `Copy_Excel_MonthlyBudget_To_Bronze` activity still had blank directory, file, and sheet values. Fabric's source browse and connection test returned **Internal Server Error**. This does not identify the underlying connection fault; check the gateway mapping, permissions, and folder path before activation.
+- The pipeline's **Validate** command reported no errors, but sales and Excel copy activities are deactivated. Validation is not evidence that either source can ingest.
+- `NorthStar Gold Semantic Model` was switched to Editing mode and its **Refresh** operation was run. The refresh progress dialog closed without a visible error. A post-refresh DAX row-count check was not performed, so the semantic-model calendar extension is still unverified.
+- Neither the full pipeline nor the deactivated activities were run. Sales Bronze, Silver, Gold, relationships, and report measures remain pending.

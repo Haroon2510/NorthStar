@@ -10,6 +10,8 @@
 
 ## Refresh and validate
 
+**Current project gate (24 December 2026):** Do not run the complete pipeline yet. The sales CSV is absent from `northstar-raw`, and the Excel activity is deactivated with an unresolved connection error. The enabled operational sources already have validated Lakehouse rows; a blind rerun could duplicate data until copy write behavior is checked.
+
 1. Run the Bronze ingestion pipelines for the intended sources.
 2. Run Silver transformations and review pipeline/notebook results.
 3. Run Gold aggregations and confirm row counts.
