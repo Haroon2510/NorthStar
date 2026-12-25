@@ -10,7 +10,7 @@
 
 ## Refresh and validate
 
-**Current project gate (24 December 2026):** Do not run the complete pipeline yet. The sales CSV is absent from `northstar-raw`, and the Excel activity is deactivated with an unresolved connection error. The enabled operational sources already have validated Lakehouse rows; a blind rerun could duplicate data until copy write behavior is checked.
+**Current project gate (25 December 2026):** The sales CSV is present and its copy activity is active. Four operational copies were restored to active after a successful sales-only run. Excel remains deactivated with an unresolved gateway connection error. Do not enable Excel or schedule the full pipeline until that connection is fixed and the operational destinations' rerun behavior has been checked. The sales destination uses overwrite; the new sales Silver and Gold tables are also rebuilt with overwrite.
 
 1. Run the Bronze ingestion pipelines for the intended sources.
 2. Run Silver transformations and review pipeline/notebook results.

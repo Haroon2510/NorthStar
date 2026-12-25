@@ -87,3 +87,22 @@ The files are not yet uploaded to Azure Blob, and the sales copy activity remain
 - The pipeline's **Validate** command reported no errors, but sales and Excel copy activities are deactivated. Validation is not evidence that either source can ingest.
 - `NorthStar Gold Semantic Model` was switched to Editing mode and its **Refresh** operation was run. The refresh progress dialog closed without a visible error. A post-refresh DAX row-count check was not performed, so the semantic-model calendar extension is still unverified.
 - Neither the full pipeline nor the deactivated activities were run. Sales Bronze, Silver, Gold, relationships, and report measures remain pending.
+
+## Sales continuation — 24–25 December 2026
+
+The user uploaded `sales_all_2023_2025.csv` to `northstar-raw/sales/`. The `Copy_Blob_Sales_To_Bronze` activity was corrected to use its 16 sales-column mappings and the `bronze.sales_raw` overwrite target. A sales-only run of `pl_ingest_northstar` (`93e19794-0e0c-4915-a470-3e2ad5351dbd`) succeeded: one file read and 60,000 rows copied. The four operational copy activities were restored to Activated afterward; Excel remains Deactivated pending its gateway connection repair.
+
+On 25 December, live notebook checks against `lh_northstar` confirmed the saved table counts:
+
+| Table | Rows |
+|---|---:|
+| `bronze.sales_raw` | 60,000 |
+| `silver.sales` | 59,972 |
+| `silver.sales_exceptions` | 76 |
+| `gold.fact_sales` | 59,924 |
+
+The 76 exceptions comprise 28 duplicate `SalesLineID` records and 48 lines whose `ProductID` is absent from `gold.dim_product`. The unmatched product lines remain in Silver but are excluded from the Gold fact. Sixty Gold rows have a null customer key and are marked with `MissingCustomerFlag`; they remain in overall sales totals. Negative quantities are retained as returns. The Gold fact has 59,924 distinct sales-line IDs, covers 2023-01-01 through 2025-12-28, and has no orphan date keys. The deployed transformation is reproduced in `fabric/notebooks/02_sales_to_gold.py`.
+
+`fact_sales` was added to `NorthStar Gold Semantic Model` as a Direct Lake table. Four active, many-to-one, single-direction relationships were created to `dim_date` (`OrderDateKey`), `dim_product` (`ProductKey`), `dim_store` (`StoreKey`), and `dim_customer` (`CustomerKey`). Five explicit DAX measures were created in `fact_sales`: `Net Sales`, `Sales Lines`, `Net Units Sold`, `Gross Margin INR`, and `Gross Margin %`. `Gross Margin %` uses percentage formatting. The model therefore has 9 tables, 17 relationships, and 60 explicit measures if the previously recorded 55-measure baseline is unchanged.
+
+A live DAX acceptance query returned 59,924 sales lines, ₹1,998,907,024 net sales, 168,131 net units, and ₹677,580,389 gross margin. A year-grouped DAX query returned 2023: 20,006 lines / ₹667,853,081; 2024: 20,043 / ₹662,040,557; 2025: 19,875 / ₹669,013,386. This confirms that the date dimension filters `fact_sales`. F2 `northstarfabricf2` was confirmed **Paused** after the checks.

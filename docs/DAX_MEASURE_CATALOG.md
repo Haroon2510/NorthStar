@@ -109,3 +109,25 @@ CALCULATE (
 ```
 
 `DIVIDE` is preferred over the `/` operator for ratio measures because it handles zero or blank denominators safely. Role-playing-date measures use `USERELATIONSHIP` so the active OrderDate or ShipDate relationship remains the default.
+
+## Sales addition — 25 December 2026
+
+Five explicit measures were added to `fact_sales`. Returns have negative quantity and are included in the signed totals.
+
+```DAX
+Net Sales = SUM ( fact_sales[NetSalesINR] )
+
+Sales Lines = COUNTROWS ( fact_sales )
+
+Net Units Sold = SUM ( fact_sales[Quantity] )
+
+Gross Margin INR =
+SUMX (
+    fact_sales,
+    fact_sales[NetSalesINR] - fact_sales[Quantity] * fact_sales[UnitCostINR]
+)
+
+Gross Margin % = DIVIDE ( [Gross Margin INR], [Net Sales] )
+```
+
+`Gross Margin %` is displayed as a percentage in the model. A live DAX query validated 59,924 sales lines, ₹1,998,907,024 net sales, 168,131 net units, and ₹677,580,389 gross margin. These figures exclude 48 lines without a matching product dimension record; resolve the mapping before using the figures as final business KPIs.
