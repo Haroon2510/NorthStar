@@ -13,6 +13,10 @@ The document deliberately distinguishes four states:
 
 This distinction prevents planned work from being presented as completed work.
 
+### Current status — 26 December 2026
+
+Later live work supersedes several historical counts below. Sales data was uploaded and copied to Bronze (60,000 rows), transformed into Silver (59,972 rows, with 76 exception records) and Gold `fact_sales` (59,924 rows), then added to the Direct Lake model. The model has 9 tables, 17 relationships, and 60 explicit DAX measures. `NorthStar Fabric Report` now has six pages and 49 visuals, including a Sales Performance page. The checked-in PBIP has a matching seven-visual sales page. See `VALIDATION_RESULTS.md` and `PROJECT_COMPLETION.md` for reconciliation and exact limitations. The annual forecast is still unverified, Excel ingestion is blocked by the gateway connection, and production orchestration and governance remain open. F2 was confirmed paused after the 26 December report session.
+
 ### Live status update — 23 December 2026
 
 The original notebook placeholder and 1,461-row date dimension described later in this historical handbook are now superseded. The live `nb_northstar_lakehouse_audit` notebook in `NorthStar-Fabric-DEV` ran seven cells successfully against `lh_northstar`. It verified four Bronze, four Silver, and eight Gold tables. All four operational Bronze-to-Silver count and key checks passed. Its Gold audit found 4,915 shipment rows whose 2023 `ShipDateKey` was absent from `dim_date`; 365 calendar dates were appended. A clean rerun passed all checked Gold relationships and reported 1,826 calendar rows, zero orphan ship dates, and zero duplicate calendar keys. The notebook is source-exported in `fabric/notebooks/`.
@@ -653,8 +657,8 @@ Fabric Git integration should use separate DEV, TEST, and PROD workspaces where 
 | RLS and OLS demonstrations | Complete | Supplier RLS and customer OLS validated |
 | Dynamic RLS | Recommended | Add user-to-supplier/region security bridge |
 | SQL dynamic masking | Recommended | Apply to sensitive HR fields if HR is activated |
-| Power BI report | Complete | Five pages and 42 visuals |
-| One-year forecast | Not complete | Current native forecast is ten weeks |
+| Power BI report | Complete for current six-page scope | Six pages and 49 visuals; sales page added 26 December |
+| One-year forecast | Not complete | Sales forecast configured to 12 months but rendered horizon is only about ten days |
 | Scheduled orchestration | Not configured | Add pipeline schedule and notebook dependency |
 | Power BI app | Not created | Create after production acceptance |
 | Endorsement | Not set | Promote/certify after governance approval |
@@ -671,7 +675,7 @@ Before calling the solution production-ready:
 - [ ] Chain the notebook after all six Bronze activities.
 - [ ] Configure the agreed schedule and failure notifications.
 - [ ] Extend the forecast to a true one-year horizon.
-- [ ] Add `fact_sales` if customer, sales, budget, and promotions must be analyzed together.
+- [x] Add `fact_sales` and connect it to date, product, store, and customer dimensions.
 - [ ] Implement dynamic RLS with Entra groups/security mapping.
 - [ ] Apply salary/National ID protection before enabling HR analytics.
 - [ ] Apply sensitivity labels and ownership metadata.
@@ -681,4 +685,4 @@ Before calling the solution production-ready:
 
 ## 21. Interview-ready project summary
 
-NorthStar Retail is a multi-source Microsoft Fabric analytics solution using Excel, Azure Blob Storage, Azure SQL, an on-premises SQL Server gateway, and an optional REST payload. Fabric Data Factory lands six operational feeds into a medallion design. Eight Gold Lakehouse tables serve a Direct Lake semantic model with 13 relationships, 55 explicit DAX measures, RLS and OLS demonstrations. A branded five-page Power BI report provides inventory, procurement, logistics, supplier, and forecast analysis. The project also demonstrates PBIP source control, GitHub governance, Azure SQL serverless, Fabric F2 cost control, and a clear production-hardening backlog.
+NorthStar Retail is a multi-source Microsoft Fabric analytics solution using Excel, Azure Blob Storage, Azure SQL, an on-premises SQL Server gateway, and an optional REST payload. Fabric Data Factory lands the active feeds into a medallion design; the Excel feed remains blocked by its gateway connection. Nine Gold Lakehouse tables serve a Direct Lake semantic model with 17 relationships, 60 explicit DAX measures, and RLS and OLS demonstrations. A branded six-page Power BI report provides sales, inventory, procurement, logistics, supplier, and forecasting analysis. The annual forecast has not yet passed horizon validation. The project also demonstrates PBIP source control, GitHub governance, Azure SQL serverless, Fabric F2 cost control, and a clear production-hardening backlog.

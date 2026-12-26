@@ -1,6 +1,6 @@
 # Report Visual and Decision Catalog
 
-The final PBIP report contains five pages and 42 visuals. All numeric values use explicit DAX measures.
+The PBIP report contains six pages and 49 visuals. All numeric values use explicit DAX measures. The sixth page was added on 26 December 2026.
 
 ## 1. Executive Overview
 
@@ -88,7 +88,24 @@ Primary decision: classify strategic suppliers, place low-performing suppliers o
 3. Use Logistics Performance when delivery, transit, returns, or freight cost are weak.
 4. Use Supplier Performance to identify accountable suppliers and value exposure.
 5. Use Forecast & Detail to set forward purchasing and capacity actions.
-6. Retain the same date context when comparing pages.
+6. Use Sales Performance to compare revenue, margin, units, and channel contribution.
+7. Retain the same date context when comparing pages.
+
+## 6. Sales Performance
+
+| Visual | Fields or measure | Decision supported |
+|---|---|---|
+| KPI card | Net Sales | Total retail revenue after returns and adjustments |
+| KPI card | Gross Margin % | Profitability of the sales mix |
+| KPI card | Net Units Sold | Net demand after returns |
+| KPI card | Sales Lines | Transaction volume |
+| KPI card | Gross Margin INR | Absolute gross profit contribution |
+| Line chart | CalendarDate, Net Sales | Daily sales pattern across 2023–2025 |
+| Clustered bar | Channel, Net Sales | Compare Store, Web, Marketplace, and Mobile App |
+
+The live report was saved in `NorthStar-Fabric-DEV` and the seven visuals were mirrored in the checked-in PBIP definition. The live line chart has a native forecast switch on with a 12-month setting, but its visible plotted forecast still ends on 7 January 2026. A validated one-year forecast remains open. The PBIP mirror does not include the native forecast configuration.
+
+Primary decision: assess whether channel revenue is balanced and whether sales growth is being achieved at an acceptable gross margin.
 
 ## Decision thresholds to agree with the business
 

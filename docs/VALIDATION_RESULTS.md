@@ -106,3 +106,12 @@ The 76 exceptions comprise 28 duplicate `SalesLineID` records and 48 lines whose
 `fact_sales` was added to `NorthStar Gold Semantic Model` as a Direct Lake table. Four active, many-to-one, single-direction relationships were created to `dim_date` (`OrderDateKey`), `dim_product` (`ProductKey`), `dim_store` (`StoreKey`), and `dim_customer` (`CustomerKey`). Five explicit DAX measures were created in `fact_sales`: `Net Sales`, `Sales Lines`, `Net Units Sold`, `Gross Margin INR`, and `Gross Margin %`. `Gross Margin %` uses percentage formatting. The model therefore has 9 tables, 17 relationships, and 60 explicit measures if the previously recorded 55-measure baseline is unchanged.
 
 A live DAX acceptance query returned 59,924 sales lines, ₹1,998,907,024 net sales, 168,131 net units, and ₹677,580,389 gross margin. A year-grouped DAX query returned 2023: 20,006 lines / ₹667,853,081; 2024: 20,043 / ₹662,040,557; 2025: 19,875 / ₹669,013,386. This confirms that the date dimension filters `fact_sales`. F2 `northstarfabricf2` was confirmed **Paused** after the checks.
+
+## Sales report continuation — 26 December 2026
+
+- The live `NorthStar Fabric Report` in `NorthStar-Fabric-DEV` was saved with a sixth page, `Sales Performance`. Viewing mode confirmed five explicit-measure KPI cards, a Net Sales by CalendarDate line chart, and a Net Sales by Channel bar chart.
+- Displayed KPIs: Net Sales 2.00bn, Gross Margin 33.90%, Net Units Sold 168K, Sales Lines 60K, and Gross Margin INR 677.58M. These rounded display values agree with the exact DAX results above.
+- Channel bar values visible in the report: Mobile App ₹503,947,338; Marketplace ₹501,213,217; Web ₹499,054,712; Store ₹494,691,757. Their sum is ₹1,998,907,024, matching the Net Sales acceptance result.
+- Native line-chart forecasting was switched on, with `Months` and forecast length `12` selected at 95% confidence. The saved rendered forecast still exposed only daily points through 7 January 2026. This does **not** validate a full-year projection.
+- The local PBIP page metadata and seven visual definitions were generated and checked for JSON validity. Opening the revised PBIP in Power BI Desktop has not yet been tested. The local PBIP does not contain the native forecast setting.
+- Azure showed `northstarfabricf2` as **Paused** after the report session. Azure SQL state was not inspected or changed.
