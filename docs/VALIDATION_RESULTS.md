@@ -115,3 +115,16 @@ A live DAX acceptance query returned 59,924 sales lines, ₹1,998,907,024 net sa
 - Native line-chart forecasting was switched on, with `Months` and forecast length `12` selected at 95% confidence. The saved rendered forecast still exposed only daily points through 7 January 2026. This does **not** validate a full-year projection.
 - The local PBIP page metadata and seven visual definitions were generated and checked for JSON validity. Opening the revised PBIP in Power BI Desktop has not yet been tested. The local PBIP does not contain the native forecast setting.
 - Azure showed `northstarfabricf2` as **Paused** after the report session. Azure SQL state was not inspected or changed.
+
+## Operational Silver and DQ validation — 27 December 2026
+
+| Dataset | Bronze rows | Staged Silver rows | Duplicate keys | Existing Silver rows |
+|---|---:|---:|---:|---:|
+| Customers | 15,000 | 15,000 | 0 | 15,000 |
+| Inventory | 7,500 | 7,500 | 0 | 7,500 |
+| Supplier purchase orders | 5,000 | 5,000 | 0 | 5,000 |
+| Shipments | 15,000 | 15,000 | 0 | 15,000 |
+
+`03_operational_silver` passed row-count and unique-key assertions and wrote separate staged tables. The initial run incorrectly flagged Blob customer join dates because the source uses `dd-MM-yyyy`; after adding that format, the rerun succeeded and `silver.dq_exceptions_operational_stage` showed 98 rows, with no customer date rule among the visible exceptions. These align with the documented 22 negative on-hand, 39 reserved-over-on-hand, 21 promise-before-ship, and 16 delivered-date-missing violations. Rule violations can overlap within a record.
+
+`04_operational_dq` ran successfully after the first notebook's Spark session was stopped. Its printed control total was **42,500 staged rows and 98 violations**. It published rule summary, high-severity review queue, and run history Delta tables. The first attempt was rejected by Fabric's F2 Spark concurrency limit (HTTP 430); no capacity upgrade was made. Promotion of the staged tables, Gold rebuild, and report regression checks remain outstanding.
