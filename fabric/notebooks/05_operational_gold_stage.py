@@ -21,6 +21,8 @@ def dimension(name, natural_key, surrogate_key):
 products = dimension("dim_product", "ProductID", "ProductKey")
 stores = dimension("dim_store", "StoreID", "StoreKey")
 suppliers = dimension("dim_supplier", "SupplierName", "SupplierKey")
+supplier_lookup = suppliers.withColumn("_SupplierJoin", F.lower(F.trim("SupplierName"))).drop("SupplierName")
+assert supplier_lookup.count() == supplier_lookup.select("_SupplierJoin").distinct().count(), "Supplier names collide after normalization"
 customers = dimension("dim_customer", "CustomerID", "CustomerKey")
 dates = spark.table("gold.dim_date").select("DateKey").distinct()
 
@@ -38,15 +40,22 @@ candidate = {
     "fact_purchase_orders": (silver_po
         .join(products, "ProductID", "left")
         .join(stores, "StoreID", "left")
-        .join(suppliers, "SupplierName", "left")
+        .withColumn("_SupplierJoin", F.lower(F.trim("SupplierName")))
+        .join(supplier_lookup, "_SupplierJoin", "left")
+        .drop("_SupplierJoin")
         .withColumn("OrderDateKey", ymd("OrderDate"))
         .withColumn("ExpectedDateKey", ymd("ExpectedDate"))
-        .withColumn("ReceivedDateKey", ymd("ReceivedDate"))),
+        .withColumn("ReceivedDateKey", ymd("ReceivedDate"))
+        .withColumn("POStatus", F.upper("POStatus"))),
+    # Preserve the current model's carrier label during this exact replay.
     "fact_shipments": (silver_shipment
-        .join(suppliers, "SupplierName", "left")
+        .withColumn("_SupplierJoin", F.lower(F.trim("SupplierName")))
+        .join(supplier_lookup, "_SupplierJoin", "left")
+        .drop("_SupplierJoin")
         .withColumn("ShipDateKey", ymd("ShipDate"))
         .withColumn("PromisedDateKey", ymd("PromisedDate"))
-        .withColumn("DeliveredDateKey", ymd("DeliveredDate"))),
+        .withColumn("DeliveredDateKey", ymd("DeliveredDate"))
+        .withColumn("Carrier", F.when(F.lower("Carrier") == "dhl", "Dhl").otherwise(F.col("Carrier")))),
 }
 
 business_key = {

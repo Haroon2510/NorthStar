@@ -128,3 +128,30 @@ A live DAX acceptance query returned 59,924 sales lines, ₹1,998,907,024 net sa
 `03_operational_silver` passed row-count and unique-key assertions and wrote separate staged tables. The initial run incorrectly flagged Blob customer join dates because the source uses `dd-MM-yyyy`; after adding that format, the rerun succeeded and `silver.dq_exceptions_operational_stage` showed 98 rows, with no customer date rule among the visible exceptions. These align with the documented 22 negative on-hand, 39 reserved-over-on-hand, 21 promise-before-ship, and 16 delivered-date-missing violations. Rule violations can overlap within a record.
 
 `04_operational_dq` ran successfully after the first notebook's Spark session was stopped. Its printed control total was **42,500 staged rows and 98 violations**. It published rule summary, high-severity review queue, and run history Delta tables. The first attempt was rejected by Fabric's F2 Spark concurrency limit (HTTP 430); no capacity upgrade was made. Azure subsequently showed the F2 capacity as **Paused**. Promotion of the staged tables, Gold rebuild, and report regression checks remain outstanding.
+
+## Operational Gold replay — 28 December 2026
+
+`05_operational_gold_stage` ran in `NorthStar-Fabric-DEV` against `lh_northstar`. It read the four staged Silver tables, reused the existing dimension keys, and wrote `gold.stage_dim_customer`, `gold.stage_fact_inventory_snapshot`, `gold.stage_fact_purchase_orders`, and `gold.stage_fact_shipments`. It also wrote row comparisons to `gold.dq_operational_stage_comparison` and numeric controls to `gold.dq_operational_control_comparison`. The notebook did not replace report-serving Gold tables.
+
+| Gold table | Silver rows | Gold stage rows | Current Gold rows | Rows only in stage | Rows only in current |
+|---|---:|---:|---:|---:|---:|
+| `dim_customer` | 15,000 | 15,000 | 15,000 | 0 | 0 |
+| `fact_inventory_snapshot` | 7,500 | 7,500 | 7,500 | 0 | 0 |
+| `fact_purchase_orders` | 5,000 | 5,000 | 5,000 | 0 | 0 |
+| `fact_shipments` | 15,000 | 15,000 | 15,000 | 0 | 0 |
+
+The final run completed in Fabric and passed business-key, required dimension-key, date-key, row-count, and bidirectional row-difference checks. All 12 recorded quantity and monetary/flag control totals matched current Gold. Investigation of earlier stage differences found a supplier-name case mismatch (`BluePeak Trading` versus `Bluepeak Trading`) affecting 494 purchase orders, title-case versus uppercase `POStatus` affecting 5,000 purchase orders, and `DHL` versus `Dhl` affecting 3,038 shipments. The replay now applies the existing Gold conventions and has zero row differences. These were mapping differences, not added or dropped records.
+
+The staged Silver and Gold tables remain separate from serving tables while the 98 source-quality violations are reviewed. An exact replay confirms reproducibility; it does not by itself prove that the source-quality issues are resolved.
+
+## Transformation pipeline acceptance — 29 December 2026
+
+The first manual run of `pl_transform_northstar` (run ID `2e9c65cb-d88c-4c8f-bc39-318af3c41d08`) was checked in Fabric. The pipeline status was **Succeeded**. Its success-linked activities also showed **Succeeded**: `silver_operational_stage` began 28 December at 2:57:16 PM and ran 27m 54s; `operational_dq_gate` began at 3:25:10 PM and ran 51s; `gold_operational_stage` began at 3:26:02 PM and ran 2m 51s. This validates the staged transformation chain, not the Bronze ingestion chain or a scheduled run. The long first Silver duration is observed runtime; no performance conclusion is drawn from one run.
+
+The F2 capacity was **Active** when checked on 29 December. The run did not replace report-serving Silver or Gold tables, and the 98 source-quality violations still require review before a promotion decision.
+
+## Twelve-month sales forecast baseline — 29 December 2026
+
+Fabric notebook `06_sales_forecast_12m` ran successfully against `gold.fact_sales` and wrote `gold.sales_forecast_12m` without changing the sales fact, semantic model, or report. Its 19 Spark jobs succeeded. The source's latest sale date is **28 December 2025**. To avoid treating the partial December source month as complete, the notebook trained through **November 2025** and generated exactly 12 forecast rows from **December 2025 through November 2026**, alongside monthly actual rows. The forecast total is **₹669,749,552.89**. The raw year-over-year factor was **1.0037758406**, inside the notebook's 0.70–1.30 bounds. A seasonal-naive backtest on the last 12 complete months yielded **WAPE 3.0973%**; that backtest measures the unadjusted prior-year baseline, not confidence bounds for the new forecast.
+
+This proves a 12-month horizon after the available complete history. As of 29 December 2026, that horizon is already historical because the source has not been refreshed since 2025. It should not be presented as a forward forecast for today's operating decisions. The table still needs to be added to a semantic model and a clearly labeled report visual. The notebook's Spark session was stopped after execution.
