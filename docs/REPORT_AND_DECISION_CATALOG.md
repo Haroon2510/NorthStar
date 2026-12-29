@@ -87,10 +87,11 @@ Primary decision: classify strategic suppliers, place low-performing suppliers o
 2. Use Inventory & Procurement when availability, reorder, fill rate, or open-PO indicators are weak.
 3. Use Logistics Performance when delivery, transit, returns, or freight cost are weak.
 4. Use Supplier Performance to identify accountable suppliers and value exposure.
-5. Use Forecast & Detail to set forward purchasing and capacity actions.
+5. Use Forecast & Detail to inspect purchasing trends; do not use its native short-range forecast as a validated annual plan.
 6. Use Sales Performance to compare revenue, margin, units, and channel contribution.
 7. Use Business Insights to compare supplier concentration, channel contribution, channel mix, and profitability.
-8. Retain the same date context when comparing pages.
+8. Use Sales Forecast Review to inspect the historical annual forecast method and its dated training window.
+9. Retain the same date context when comparing pages.
 
 ## 6. Sales Performance
 
@@ -104,7 +105,7 @@ Primary decision: classify strategic suppliers, place low-performing suppliers o
 | Line chart | CalendarDate, Net Sales | Daily sales pattern across 2023–2025 |
 | Clustered bar | Channel, Net Sales | Compare Store, Web, Marketplace, and Mobile App |
 
-The live report was saved in `NorthStar-Fabric-DEV` and the seven visuals were mirrored in the checked-in PBIP definition. The live line chart has a native forecast switch on with a 12-month setting, but its visible plotted forecast still ends on 7 January 2026. A validated one-year forecast remains open. The PBIP mirror does not include the native forecast configuration.
+The live report was saved in `NorthStar-Fabric-DEV` and the seven visuals were mirrored in the checked-in PBIP definition. The live line chart has a native forecast switch on with a 12-month setting, but its visible plotted forecast still ends on 7 January 2026. The separate validated monthly forecast is shown on the Sales Forecast Review page. The PBIP mirror of this Sales Performance page does not include the native forecast configuration.
 
 Primary decision: assess whether channel revenue is balanced and whether sales growth is being achieved at an acceptable gross margin.
 
@@ -120,6 +121,17 @@ Primary decision: assess whether channel revenue is balanced and whether sales g
 The page was saved and opened in Viewing mode on 29 December 2026. The visible waterfall total was ₹1,998,907,024 and its four channel values matched the prior DAX acceptance query. These four charts extend the report's visual range beyond cards, bar/column, line, donut, table, matrix, and slicer. Chart selection follows the business question; a map, gauge, or funnel would need suitable geography, targets, or stage data. The service-exported report copy is `powerbi/NorthStar_Fabric_Report_Service_2026-12-29.pbix` and connects live to the online model. The new page's report-definition JSON was copied to the PBIP using `powerbi/sync_business_insights_page.py` and validated as seven pages and 53 visuals. Desktop rendering of the updated PBIP is still to be verified.
 
 Primary decision: investigate the least profitable sales channel, test whether its volume justifies its margin, and review suppliers with concentrated purchase-order value.
+
+## 8. Sales Forecast Review — historical method exercise
+
+| Visual | Fields or measure | Decision supported |
+|---|---|---|
+| Line chart | MonthStart, Actual Sales (Monthly) INR, Forecast Sales INR | See seasonality and the handoff from complete-month actuals to the 12-month forecast |
+| Text note | Source cutoff, training cutoff, forecast horizon | Prevent the dated forecast from being mistaken for a current operating plan |
+
+The live page was saved on 29 December 2026. It displays actual monthly values from January 2023 through November 2025 and forecast values from December 2025 through November 2026. The source data ends on 28 December 2025. Its forecast period is already historical as of late December 2026, so a source refresh and retraining are required before a forward business decision. Both plotted values are explicit DAX measures. The live-connected service export is `powerbi/NorthStar_Fabric_Report_Service_2026-12-29_Forecast.pbix`; `powerbi/sync_forecast_page.py` copied the saved page into the PBIP definition.
+
+Primary decision: assess whether the simple seasonal baseline is suitable for further validation. Do not use its dated numbers for current stock or revenue targets.
 
 ## Decision thresholds to agree with the business
 

@@ -165,3 +165,22 @@ The live `NorthStar Fabric Report` was saved with a seventh page, `Business Insi
 The report was exported from Fabric as a **live-connected** `.pbix` copy because the Direct Lake model cannot be downloaded with embedded data. The copy is saved at `powerbi/NorthStar_Fabric_Report_Service_2026-12-29.pbix`. An attempt to open it in Power BI Desktop after pausing F2 returned **404 Not Found** from the remote server. This does not establish whether the pause caused the error. The seventh page's five JSON files were then copied from the export into the PBIP with `powerbi/sync_business_insights_page.py`. JSON parsing and page metadata checks found seven PBIP pages and 53 visuals, including exactly four visuals on the new page. Desktop rendering of the updated PBIP still needs validation when the model is reachable.
 
 The F2 capacity was resumed for the report work and confirmed **Paused** in Azure afterward. Azure SQL serverless was not manually resumed or changed in this session.
+
+## Operational exception impact review — 29 December 2026
+
+`fabric/validation/audit_operational_exceptions.py` read the original synthetic inventory and shipment CSVs without writing or exporting source records. Its rule counts exactly match Fabric's 98 staged Silver violations:
+
+| Rule | Violations |
+|---|---:|
+| Negative on-hand quantity | 22 |
+| Reserved quantity exceeds on-hand | 39 |
+| Promised delivery before shipment date | 21 |
+| Delivered status with missing delivery date | 16 |
+
+The 98 violations occur on **76 distinct records**: 39 of 7,500 inventory rows and 37 of 15,000 shipment rows. Multiple rules can affect one record. The affected inventory rows have an absolute available-stock-value magnitude of **₹6,587,694**; this is a measure of potential metric distortion, not a financial loss. The affected shipment rows have **₹50,027** in freight cost; this is exposure for review, not a claim that freight was misstated. The exceptions remain visible and staged rather than silently corrected or promoted.
+
+## Forecast semantic model and report — 29 December 2026
+
+`gold.sales_forecast_12m` was added to the live Direct Lake semantic model as its tenth table. Its `MonthStart` column has an active many-to-one, single-direction relationship to `dim_date[CalendarDate]`. Two explicit measures were created: `Actual Sales (Monthly) INR` and `Forecast Sales INR`, each filtering `SeriesType` before summing `NetSalesINR`. The report was saved with an eighth page, `Sales Forecast Review`, showing both measures against month. The rendered chart shows actual sales from January 2023 through November 2025 and a forecast from December 2025 through November 2026. A visible text note warns that this is a historical method demonstration because the source sales end on 28 December 2025.
+
+The report was exported as a live-connected PBIX and the saved forecast page's definition was synchronized into the local PBIP. Its page metadata and two visual JSON files parse successfully. This does not validate the PBIP in Power BI Desktop or make the forecast usable for current decisions. Azure subsequently showed the F2 capacity as **Paused**.

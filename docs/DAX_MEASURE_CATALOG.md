@@ -131,3 +131,23 @@ Gross Margin % = DIVIDE ( [Gross Margin INR], [Net Sales] )
 ```
 
 `Gross Margin %` is displayed as a percentage in the model. A live DAX query validated 59,924 sales lines, ₹1,998,907,024 net sales, 168,131 net units, and ₹677,580,389 gross margin. These figures exclude 48 lines without a matching product dimension record; resolve the mapping before using the figures as final business KPIs.
+
+## Forecast review addition — 29 December 2026
+
+Two explicit measures were added to `sales_forecast_12m` for the historical forecast review page:
+
+```DAX
+Actual Sales (Monthly) INR =
+CALCULATE (
+    SUM ( 'sales_forecast_12m'[NetSalesINR] ),
+    'sales_forecast_12m'[SeriesType] = "Actual"
+)
+
+Forecast Sales INR =
+CALCULATE (
+    SUM ( 'sales_forecast_12m'[NetSalesINR] ),
+    'sales_forecast_12m'[SeriesType] = "Forecast"
+)
+```
+
+`sales_forecast_12m[MonthStart]` is related to `dim_date[CalendarDate]`. The measures were selected directly in the report visual; no implicit numeric measure was used. The forecast horizon is December 2025–November 2026 and is historical as of late December 2026.
