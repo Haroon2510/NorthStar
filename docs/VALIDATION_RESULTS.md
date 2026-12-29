@@ -157,3 +157,11 @@ Fabric notebook `06_sales_forecast_12m` ran successfully against `gold.fact_sale
 This proves a 12-month horizon after the available complete history. As of 29 December 2026, that horizon is already historical because the source has not been refreshed since 2025. It should not be presented as a forward forecast for today's operating decisions. The table still needs to be added to a semantic model and a clearly labeled report visual. The notebook's Spark session was stopped after execution.
 
 After the session, Azure showed `northstarfabricf2` status **Paused**. Azure SQL serverless was not manually resumed or changed in this session.
+
+## Business Insights report continuation — 29 December 2026
+
+The live `NorthStar Fabric Report` was saved with a seventh page, `Business Insights`, in `NorthStar-Fabric-DEV`. The page was reopened in Viewing mode and showed four new, rendered charts: an `Ordered Value` supplier treemap, a `Net Sales` by channel waterfall, a 100% stacked `Net Sales` by year and channel chart, and a channel scatter comparing `Net Sales`, `Gross Margin %`, and `Net Units Sold` bubble size. The scatter showed four separate channel points. The waterfall channel values were Mobile App ₹503,947,338, Marketplace ₹501,213,217, Web ₹499,054,712, and Store ₹494,691,757, totaling ₹1,998,907,024. The new visual fields use existing explicit DAX measures; no implicit numeric aggregation was used.
+
+The report was exported from Fabric as a **live-connected** `.pbix` copy because the Direct Lake model cannot be downloaded with embedded data. The copy is saved at `powerbi/NorthStar_Fabric_Report_Service_2026-12-29.pbix`. An attempt to open it in Power BI Desktop after pausing F2 returned **404 Not Found** from the remote server. This does not establish whether the pause caused the error. The seventh page's five JSON files were then copied from the export into the PBIP with `powerbi/sync_business_insights_page.py`. JSON parsing and page metadata checks found seven PBIP pages and 53 visuals, including exactly four visuals on the new page. Desktop rendering of the updated PBIP still needs validation when the model is reachable.
+
+The F2 capacity was resumed for the report work and confirmed **Paused** in Azure afterward. Azure SQL serverless was not manually resumed or changed in this session.

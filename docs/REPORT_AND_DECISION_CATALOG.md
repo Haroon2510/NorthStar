@@ -1,6 +1,6 @@
 # Report Visual and Decision Catalog
 
-The PBIP report contains six pages and 49 visuals. All numeric values use explicit DAX measures. The sixth page was added on 26 December 2026.
+The PBIP and live Fabric report contain seven pages and 53 visuals as of 29 December 2026. All numeric values on the new page use explicit DAX measures. The seventh page was copied into PBIP from a live-connected Fabric `.pbix` export; Desktop opening of that copy remains unverified.
 
 ## 1. Executive Overview
 
@@ -89,7 +89,8 @@ Primary decision: classify strategic suppliers, place low-performing suppliers o
 4. Use Supplier Performance to identify accountable suppliers and value exposure.
 5. Use Forecast & Detail to set forward purchasing and capacity actions.
 6. Use Sales Performance to compare revenue, margin, units, and channel contribution.
-7. Retain the same date context when comparing pages.
+7. Use Business Insights to compare supplier concentration, channel contribution, channel mix, and profitability.
+8. Retain the same date context when comparing pages.
 
 ## 6. Sales Performance
 
@@ -106,6 +107,19 @@ Primary decision: classify strategic suppliers, place low-performing suppliers o
 The live report was saved in `NorthStar-Fabric-DEV` and the seven visuals were mirrored in the checked-in PBIP definition. The live line chart has a native forecast switch on with a 12-month setting, but its visible plotted forecast still ends on 7 January 2026. A validated one-year forecast remains open. The PBIP mirror does not include the native forecast configuration.
 
 Primary decision: assess whether channel revenue is balanced and whether sales growth is being achieved at an acceptable gross margin.
+
+## 7. Business Insights — live Fabric report
+
+| Visual | Fields or measure | Decision supported |
+|---|---|---|
+| Treemap | SupplierName, Ordered Value | See procurement value concentration across ten suppliers |
+| Waterfall | Channel, Net Sales | See each channel's contribution to total sales |
+| 100% stacked column | Year, Channel, Net Sales | Compare channel share over 2023–2025 |
+| Scatter | Channel, Net Sales, Gross Margin %, Net Units Sold (bubble size) | Compare channel scale, profitability, and demand together |
+
+The page was saved and opened in Viewing mode on 29 December 2026. The visible waterfall total was ₹1,998,907,024 and its four channel values matched the prior DAX acceptance query. These four charts extend the report's visual range beyond cards, bar/column, line, donut, table, matrix, and slicer. Chart selection follows the business question; a map, gauge, or funnel would need suitable geography, targets, or stage data. The service-exported report copy is `powerbi/NorthStar_Fabric_Report_Service_2026-12-29.pbix` and connects live to the online model. The new page's report-definition JSON was copied to the PBIP using `powerbi/sync_business_insights_page.py` and validated as seven pages and 53 visuals. Desktop rendering of the updated PBIP is still to be verified.
+
+Primary decision: investigate the least profitable sales channel, test whether its volume justifies its margin, and review suppliers with concentrated purchase-order value.
 
 ## Decision thresholds to agree with the business
 
