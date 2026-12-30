@@ -168,6 +168,14 @@ After Bronze, `pl_transform_northstar` was run manually (run ID `28f284a9-a21c-4
 
 The optional promotions reference payload was locally checked: 48 unique promotion codes, 16,742 nonblank promotion references in the prepared 60,000-row sales CSV, and no unmatched nonblank codes. `fabric/notebooks/07_promotions_reference.py` and its notebook file were prepared to normalize that synthetic payload into Bronze, Silver, and Gold reference tables. A `Files/api` folder was created in the Lakehouse, but the Chrome file picker did not open for the upload, so the payload and notebook were **not deployed or run**. This is a simulated API payload, not a live REST integration.
 
+## Excel monthly budget Bronze ingestion — 30 December 2026
+
+The `con_excel_northstar_planning` on-premises folder connection tested successfully. Previewing the original `NorthStar_Planning_HR_MasterData.xlsx` then returned Fabric error `21352`: its NPOI Excel reader rejected OOXML date cells marked `t="d"` with `Requested value 'd' was not found`. A converted full workbook and a minimal budget-only workbook were valid local XLSX files but still gave a generic Fabric preview error. Opening the minimal workbook in Excel and saving it as `01_excel/NorthStar_Monthly_Budget_ExcelResaved.xlsx` resolved the gateway preview failure. The original workbook was left untouched. The successful preview displayed the `Monthly Budget` sheet and its expected columns.
+
+`Copy_Excel_MonthlyBudget_To_Bronze` now points to that Excel-saved workbook, uses `Monthly Budget` with **First row as header**, maps the nine budget columns by name, overwrites the dedicated `bronze.monthly_budget_raw` Lakehouse table, and is **Activated**. Pipeline validation reported no errors. Manual `pl_ingest_northstar` run `3e271a80-adac-49a8-bb5b-0193715acab9` reported **Succeeded** with all six activities **Succeeded**. The Excel output reported one file read, **1,920 rows read and 1,920 copied**, no errors, and 17 seconds of copy duration. The six-source Bronze copy total for this run is 104,420 rows using the previously measured five-source total of 102,500 plus the Excel output. The Excel output reported `dataConsistencyVerification: NotVerified`, so this is copy evidence rather than a full source-to-serving reconciliation.
+
+The budget table has not yet been transformed into Silver or Gold, joined to the semantic model, or added to the report. No automatic refresh, production schedule, API integration, or post-load report regression is claimed. Azure showed the Fabric F2 capacity status as **Paused** after the run.
+
 Azure subsequently showed `northstarfabricf2` status **Paused**. Azure SQL serverless was not manually changed in this session.
 
 ## Twelve-month sales forecast baseline — 29 December 2026

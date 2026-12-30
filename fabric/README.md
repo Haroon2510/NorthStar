@@ -6,9 +6,9 @@ On 23 December 2026, the live Lakehouse contained four Bronze tables, four Silve
 
 `notebooks/01_bronze_to_silver.py` is a **local prototype only**. It has not been deployed or run. It writes new `slv_*` tables that are not the existing Silver tables used by Gold; do not run it against the live Lakehouse until its target mappings and incremental behavior are redesigned.
 
-The Blob sales source is present as `bronze.sales_raw`; `silver.sales` and `gold.fact_sales` were created and connected to the Direct Lake model. The local Excel connection still needs a successful copy run. The promotions API and scheduled orchestration remain pending.
+The Blob sales source is present as `bronze.sales_raw`; `silver.sales` and `gold.fact_sales` were created and connected to the Direct Lake model. The local Excel monthly budget was copied successfully into `bronze.monthly_budget_raw` on 30 December. Its downstream transformation and report integration, the promotions API, and scheduled orchestration remain pending.
 
-On 30 December, all five active Bronze copy activities succeeded in a manual run of `pl_ingest_northstar`; see `docs/VALIDATION_RESULTS.md` for source counts and run ID. The Excel activity is still deactivated after its folder connection returned `Internal Server Error`. A second manual `pl_transform_northstar` run succeeded for all three staged notebooks. Neither pipeline has a validated production schedule or automatic end-to-end trigger, and report-serving tables were not replaced.
+On 30 December, a first manual run of `pl_ingest_northstar` succeeded for five active sources. A later run succeeded for all six, including 1,920 monthly-budget rows from Excel; see `docs/VALIDATION_RESULTS.md` for the run IDs and evidence. A second manual `pl_transform_northstar` run succeeded for all three staged notebooks. Neither pipeline has a validated production schedule or automatic end-to-end trigger, and report-serving tables were not replaced.
 
 `notebooks/07_promotions_reference.py` and `.ipynb` implement a **prepared, undeployed** simulated API-reference transformation. They require the original synthetic `promotions.json` under Lakehouse `Files/api/` and an attached `lh_northstar`. The Lakehouse folder exists, but the file upload and notebook execution are pending. This is not a live REST call.
 
