@@ -1,6 +1,6 @@
 # DAX Measure Catalog
 
-The live semantic model contains 55 explicit measures. The formulas below describe the implemented business logic at a maintainable reference level. Exact expressions should be exported from the Fabric model through TMDL/XMLA after the Fabric identity receives Build/XMLA discovery permission.
+The original model catalog contained 55 explicit measures; later sales, forecast, and budget additions are recorded below. The formulas describe implemented business logic at a maintainable reference level. A complete current inventory should be exported from the Fabric model through TMDL/XMLA when the Fabric identity has the required access.
 
 ## Customer profile: 3 measures
 
@@ -151,3 +151,22 @@ CALCULATE (
 ```
 
 `sales_forecast_12m[MonthStart]` is related to `dim_date[CalendarDate]`. The measures were selected directly in the report visual; no implicit numeric measure was used. The forecast horizon is December 2025–November 2026 and is historical as of late December 2026.
+
+## 2026 monthly budget addition — 30 December 2026
+
+Four explicit measures were added to the Direct Lake model and validated against 1,920 serving Gold budget rows:
+
+```DAX
+Budget Revenue INR = SUM(fact_monthly_budget[RevenueBudgetINR])
+
+Budget Freight INR = SUM(fact_monthly_budget[FreightBudgetINR])
+
+Budget Gross Profit Target INR =
+    SUMX(fact_monthly_budget,
+         fact_monthly_budget[RevenueBudgetINR] * fact_monthly_budget[GrossMarginPctTarget])
+
+Budget Gross Margin Target % =
+    DIVIDE([Budget Gross Profit Target INR], [Budget Revenue INR])
+```
+
+The margin target is revenue-weighted. The gross profit target measure is displayed as a decimal number with `INR` in its name, avoiding a false dollar currency symbol; the margin target is formatted as a percentage. The four measures currently have `dim_customer` as their model home table because moving them to `fact_monthly_budget` broke the already-saved report visual bindings. Their formulas use only the budget fact. Move them in a controlled report rebinding pass, then rerun all six budget visuals.

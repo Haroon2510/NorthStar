@@ -174,11 +174,39 @@ The `con_excel_northstar_planning` on-premises folder connection tested successf
 
 `Copy_Excel_MonthlyBudget_To_Bronze` now points to that Excel-saved workbook, uses `Monthly Budget` with **First row as header**, maps the nine budget columns by name, overwrites the dedicated `bronze.monthly_budget_raw` Lakehouse table, and is **Activated**. Pipeline validation reported no errors. Manual `pl_ingest_northstar` run `3e271a80-adac-49a8-bb5b-0193715acab9` reported **Succeeded** with all six activities **Succeeded**. The Excel output reported one file read, **1,920 rows read and 1,920 copied**, no errors, and 17 seconds of copy duration. The six-source Bronze copy total for this run is 104,420 rows using the previously measured five-source total of 102,500 plus the Excel output. The Excel output reported `dataConsistencyVerification: NotVerified`, so this is copy evidence rather than a full source-to-serving reconciliation.
 
-The budget table has not yet been transformed into Silver or Gold, joined to the semantic model, or added to the report. No automatic refresh, production schedule, API integration, or post-load report regression is claimed. Azure showed the Fabric F2 capacity status as **Paused** after the run.
+At this point in the 30 December work, the budget table had not yet been transformed into Silver or Gold, joined to the semantic model, or added to the report. No automatic refresh, production schedule, API integration, or post-load report regression was established by this ingestion run. Azure showed the Fabric F2 capacity status as **Paused** after the run.
 
-A budget Silver/Gold staging notebook was prepared locally as `fabric/notebooks/08_budget_to_gold_stage.py` and `.ipynb`. Static syntax and notebook structure checks were performed locally. It has **not** run in Fabric, so its output tables and controls remain unverified.
+A budget Silver/Gold staging notebook was prepared locally as `fabric/notebooks/08_budget_to_gold_stage.py` and `.ipynb`. Static syntax and notebook structure checks were performed locally before its live run documented below.
 
 Azure subsequently showed `northstarfabricf2` status **Paused**. Azure SQL serverless was not manually changed in this session.
+
+## Monthly budget Silver, Gold, and semantic model — 30 December 2026
+
+Fabric notebook `08_budget_to_gold_stage` was created in `NorthStar-Fabric-DEV`, attached to `lh_northstar`, and run successfully. The staging cell completed 20 of 20 Spark jobs. It enforced 1,920 rows at the unique month-region-channel-category grain, valid first-of-month dates, four regions, four channels, ten categories, `StoreID=ALL`, numeric target bounds, and date-key coverage in `gold.dim_date`. Its output reported the same controls for Bronze, Silver stage, and Gold stage: **1,920 rows**, **₹5,704,607,395.00 revenue budget**, and **₹269,186,719.00 freight budget**. It wrote `silver.stage_monthly_budget` and `gold.stage_fact_monthly_budget`.
+
+A second notebook cell checked the staged row count, 1,920 distinct `BudgetKey` values, and exact revenue/freight controls before promoting the data to `gold.fact_monthly_budget`. The promotion cell completed 18 of 18 Spark jobs. Its output confirmed **1,920 serving rows** and the same two monetary controls. This promotion affects only the new budget fact; it does not replace the four operational serving tables with unresolved source-quality exceptions.
+
+The Gold budget fact was added as the eleventh table in `NorthStar Gold Semantic Model` using Direct Lake. Its `MonthDateKey` has an **active many-to-one, single-direction** relationship to `dim_date[DateKey]`. Four explicit DAX measures were saved:
+
+```DAX
+Budget Revenue INR = SUM(fact_monthly_budget[RevenueBudgetINR])
+Budget Freight INR = SUM(fact_monthly_budget[FreightBudgetINR])
+Budget Gross Profit Target INR =
+    SUMX(fact_monthly_budget,
+         fact_monthly_budget[RevenueBudgetINR] * fact_monthly_budget[GrossMarginPctTarget])
+Budget Gross Margin Target % =
+    DIVIDE([Budget Gross Profit Target INR], [Budget Revenue INR])
+```
+
+The margin measure was formatted as a percentage with two decimal places. A live DAX query returned **1,920 rows**, **₹5,704,607,395 revenue**, **₹269,186,719 freight**, **₹1,708,355,704.91 gross profit target**, and **0.3 gross margin target**. This independently confirms the model can read the serving Gold fact and evaluate the new measures.
+
+The budget covers January–December 2026. The current actual sales fact ends 28 December 2025; an actual-versus-budget variance would therefore compare non-overlapping periods and is not yet a valid live KPI. No automatic budget transformation pipeline, production schedule, or current-period source refresh was added in this session. Azure showed `northstarfabricf2` as **Paused** after the model checks. Azure SQL serverless was not manually changed.
+
+## 2026 budget report page — 30 December 2026
+
+`NorthStar Fabric Report` gained a ninth page, **2026 Budget Plan**, in `NorthStar-Fabric-DEV`. Four KPI cards use the four explicit budget measures. A line chart plots `Budget Revenue INR` by budget `Month`; a clustered bar chart plots it by budget `Region`. A page note states the January–December 2026 planning period, the 28 December 2025 actual-sales cutoff, and the aggregate `StoreID=ALL` scope. The page was saved; it was reopened in Viewing mode and the four cards and both charts rendered. The visible KPI values included ₹5.70bn revenue budget, ₹269.19m freight budget, ₹1.71bn gross profit target, and **29.95%** weighted margin target. The DAX query returned the margin as `0.3` at its displayed precision; the card shows its more precise formatted value. The gross profit measure's initial default dollar currency format was changed to a neutral decimal format, and the card was verified without a dollar symbol.
+
+The four budget measures were initially created with `dim_customer` as their model home table. Moving them to the budget fact caused saved visuals to report broken fields, so their home table was restored and all six data visuals rendered again. Their DAX formulas still reference only `fact_monthly_budget`. A future measure-home cleanup must rebind the report visuals and rerun the visual regression check. The checked-in PBIP remains at eight pages; this ninth service page has not yet been exported and synchronized locally. The capacity was resumed for report work and verified **Paused** afterward.
 
 ## Twelve-month sales forecast baseline — 29 December 2026
 

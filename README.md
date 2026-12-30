@@ -20,14 +20,14 @@ Excel + Azure Blob + Azure SQL + on-prem SQL Server + optional REST API
 
 - Five-source ingestion design, saved source connections, a six-activity Bronze pipeline, and an on-premises data gateway
 - Existing Bronze, Silver, and Gold Lakehouse tables, plus a live Fabric audit notebook that checks counts, keys, and model relationships
-- Gold semantic model with 8 tables, 13 relationships, and 55 explicit DAX measures
-- Five-page Power BI report: Executive Overview, Inventory & Procurement, Logistics Performance, Forecast & Detail, and Supplier Performance
+- Direct Lake Gold semantic model, now including a 2026 monthly budget fact and explicit budget measures
+- Nine-page live Power BI report, including Business Insights, a clearly labeled historical forecast review, and a 2026 budget planning page
 - NorthStar Retail branding, logo, and custom professional theme
 - Static supplier RLS demonstration and customer-table OLS validation
 - Live-connected PBIP report package for source control
 - Operational cost control for Fabric F2 and Azure SQL serverless
 
-The live notebook placeholder was replaced on 23 December 2026. The transformation and orchestration backlog, optional API, forecast extension, and app/governance work are still tracked in `docs/END_TO_END_PROJECT_HANDBOOK.md` and the current validation addendum in `docs/VALIDATION_RESULTS.md`.
+The live notebook placeholder was replaced on 23 December 2026. Subsequent Bronze, Silver, Gold, model, and report work is tracked in `docs/VALIDATION_RESULTS.md` and `docs/ROADMAP_STATUS.md`. The optional API, incremental ingestion, release governance, and final checks remain open.
 
 ## Validated model totals
 

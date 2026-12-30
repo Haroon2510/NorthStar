@@ -1,6 +1,6 @@
 # Report Visual and Decision Catalog
 
-The PBIP and live Fabric report contain seven pages and 53 visuals as of 29 December 2026. All numeric values on the new page use explicit DAX measures. The seventh page was copied into PBIP from a live-connected Fabric `.pbix` export; Desktop opening of that copy remains unverified.
+As of 30 December 2026, the live Fabric report has nine pages. The checked-in PBIP has eight; its ninth planning page still needs a service export and sync. The live report's budget page uses explicit DAX measures. Desktop opening of the latest PBIP remains unverified.
 
 ## 1. Executive Overview
 
@@ -132,6 +132,19 @@ Primary decision: investigate the least profitable sales channel, test whether i
 The live page was saved on 29 December 2026. It displays actual monthly values from January 2023 through November 2025 and forecast values from December 2025 through November 2026. The source data ends on 28 December 2025. Its forecast period is already historical as of late December 2026, so a source refresh and retraining are required before a forward business decision. Both plotted values are explicit DAX measures. The live-connected service export is `powerbi/NorthStar_Fabric_Report_Service_2026-12-29_Forecast.pbix`; `powerbi/sync_forecast_page.py` copied the saved page into the PBIP definition.
 
 Primary decision: assess whether the simple seasonal baseline is suitable for further validation. Do not use its dated numbers for current stock or revenue targets.
+
+## 9. 2026 Budget Plan — planning targets
+
+| Visual | Fields or measure | Decision supported |
+|---|---|---|
+| Four KPI cards | Budget Revenue INR, Budget Freight INR, Budget Gross Profit Target INR, Budget Gross Margin Target % | See annual revenue, freight, gross profit, and weighted margin targets |
+| Line chart | Month, Budget Revenue INR | Identify months requiring higher planned revenue capacity |
+| Clustered bar | Region, Budget Revenue INR | Compare regional revenue targets |
+| Text note | Budget period and actual-sales cutoff | Prevent an invalid actual-versus-budget comparison |
+
+The live page was saved and reopened in Viewing mode on 30 December 2026. Its four KPI cards and two charts rendered after the gross profit format correction and report-field rebind. The budget covers January–December 2026; actual sales in the model end 28 December 2025. No actual-versus-budget variance is shown. `StoreID=ALL` identifies the aggregate planning scope. The live page has not yet been copied into the checked-in PBIP.
+
+Primary decision: review the size and timing of 2026 revenue and margin targets and compare regional planning allocations. Reconcile the plan to current actuals only after a suitable 2026 actual-sales source is available.
 
 ## Decision thresholds to agree with the business
 

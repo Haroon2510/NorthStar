@@ -10,7 +10,7 @@
 
 ## Refresh and validate
 
-**Current project gate (25 December 2026):** The sales CSV is present and its copy activity is active. Four operational copies were restored to active after a successful sales-only run. Excel remains deactivated with an unresolved gateway connection error. Do not enable Excel or schedule the full pipeline until that connection is fixed and the operational destinations' rerun behavior has been checked. The sales destination uses overwrite; the new sales Silver and Gold tables are also rebuilt with overwrite.
+**Current project gate (30 December 2026):** All six Bronze copy activities, including the Excel monthly budget, completed successfully in a manual run. The budget was staged, promoted to `gold.fact_monthly_budget`, added to the Direct Lake model, and plotted on a dedicated report page. The four operational Silver/Gold stage tables still have 98 rule violations across 76 source records, so they have not replaced their serving tables. The Bronze and transformation pipelines remain separate manual runs; no production schedule or automatic end-to-end trigger has been validated.
 
 1. Run the Bronze ingestion pipelines for the intended sources.
 2. Run Silver transformations and review pipeline/notebook results.
