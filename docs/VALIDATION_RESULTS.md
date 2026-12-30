@@ -150,6 +150,26 @@ The first manual run of `pl_transform_northstar` (run ID `2e9c65cb-d88c-4c8f-bc3
 
 The F2 capacity was **Active** when checked on 29 December. The run did not replace report-serving Silver or Gold tables, and the 98 source-quality violations still require review before a promotion decision.
 
+## Full Bronze and staged transformation rerun — 30 December 2026
+
+The F2 capacity was resumed for this manual check. Fabric pipeline `pl_ingest_northstar` completed with status **Succeeded** (run ID `9edcd3f4-9837-4dab-a77c-2f0ed6f840f1`). Its active copy outputs reported these `rowsCopied` values:
+
+| Bronze source | Rows copied |
+|---|---:|
+| Blob customers | 15,000 |
+| Blob sales | 60,000 |
+| Local SQL Server shipments through the gateway | 15,000 |
+| Azure SQL inventory | 7,500 |
+| Azure SQL supplier purchase orders | 5,000 |
+
+The Excel monthly-budget activity was still **Deactivated** and is not included in that success. Its source connection `con_excel_northstar_planning` returned `Internal Server Error` on Test connection and on sheet browsing. The workbook contains a `Monthly Budget` sheet, which was entered in the activity and saved. The local gateway service was Running, the SQL Server gateway connection tested successfully, and the folder and workbook had read access for local Users. Those checks do not establish the cause of the Excel connector error. The workbook has not been ingested. The copy output's `dataConsistencyVerification` flag was `NotVerified`; the observed copy counts are not a full source-to-serving reconciliation.
+
+After Bronze, `pl_transform_northstar` was run manually (run ID `28f284a9-a21c-4e54-bd1a-cc151e4def8d`). The pipeline and all three activities showed **Succeeded**: `silver_operational_stage` 2m 42s, `operational_dq_gate` 1m 7s, and `gold_operational_stage` 2m 6s. The Gold notebook output separately reported Spark run status `Succeeded`. This confirms a repeatable staged chain following the current Bronze snapshot. It does not establish promotion to the report-serving tables, an automated end-to-end trigger, scheduled refresh, or a report regression check. The existing 98 staged source-quality violations remain a promotion decision item.
+
+The optional promotions reference payload was locally checked: 48 unique promotion codes, 16,742 nonblank promotion references in the prepared 60,000-row sales CSV, and no unmatched nonblank codes. `fabric/notebooks/07_promotions_reference.py` and its notebook file were prepared to normalize that synthetic payload into Bronze, Silver, and Gold reference tables. A `Files/api` folder was created in the Lakehouse, but the Chrome file picker did not open for the upload, so the payload and notebook were **not deployed or run**. This is a simulated API payload, not a live REST integration.
+
+Azure subsequently showed `northstarfabricf2` status **Paused**. Azure SQL serverless was not manually changed in this session.
+
 ## Twelve-month sales forecast baseline — 29 December 2026
 
 Fabric notebook `06_sales_forecast_12m` ran successfully against `gold.fact_sales` and wrote `gold.sales_forecast_12m` without changing the sales fact, semantic model, or report. Its 19 Spark jobs succeeded. The source's latest sale date is **28 December 2025**. To avoid treating the partial December source month as complete, the notebook trained through **November 2025** and generated exactly 12 forecast rows from **December 2025 through November 2026**, alongside monthly actual rows. The forecast total is **₹669,749,552.89**. The raw year-over-year factor was **1.0037758406**, inside the notebook's 0.70–1.30 bounds. A seasonal-naive backtest on the last 12 complete months yielded **WAPE 3.0973%**; that backtest measures the unadjusted prior-year baseline, not confidence bounds for the new forecast.
