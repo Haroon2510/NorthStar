@@ -176,6 +176,8 @@ The `con_excel_northstar_planning` on-premises folder connection tested successf
 
 The budget table has not yet been transformed into Silver or Gold, joined to the semantic model, or added to the report. No automatic refresh, production schedule, API integration, or post-load report regression is claimed. Azure showed the Fabric F2 capacity status as **Paused** after the run.
 
+A budget Silver/Gold staging notebook was prepared locally as `fabric/notebooks/08_budget_to_gold_stage.py` and `.ipynb`. Static syntax and notebook structure checks were performed locally. It has **not** run in Fabric, so its output tables and controls remain unverified.
+
 Azure subsequently showed `northstarfabricf2` status **Paused**. Azure SQL serverless was not manually changed in this session.
 
 ## Twelve-month sales forecast baseline — 29 December 2026
