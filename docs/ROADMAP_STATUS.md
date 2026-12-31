@@ -13,7 +13,7 @@ Checked against the December 14 roadmap and live Fabric work through 31 December
 | 7. Promotions API | **Pending:** 48-row mock JSON and local transformation notebook are prepared; the Lakehouse `Files/api` folder exists | Upload the payload, deploy/run the notebook, validate promotion mapping; live REST requires an actual endpoint |
 | 8. Security | **In progress:** static RLS and OLS validated | Dynamic RLS identity mapping; SQL masking only if using a suitable HR table |
 | 9. One-year forecast | **Complete as a historical exercise:** 12 validated forecast values are connected to the model and plotted with actual monthly sales on a clearly labeled report page | Refresh the sales source and retrain before using any forecast for current planning |
-| 10. Git and deployment | **In progress:** the live report and local PBIP both have nine pages; notebook source is prepared for GitHub | Open the updated PBIP in Desktop, connect Fabric workspace Git, establish test workspace, verify deployment |
+| 10. Git and deployment | **In progress:** the live report and local PBIP both have nine pages; the PBIP opens in Desktop; source is pushed to GitHub | Resolve blank Desktop KPI cards, connect Fabric workspace Git, establish test workspace, verify deployment |
 | 11. App and governance | **Pending** | Create controlled app audience, classification, promotion, and lineage review |
 | 12. Final validation | **In progress:** source, model, DAX, budget, and operational DQ checks exist | Full rerun, incremental, failure recovery, security, performance, and cost checks |
 
