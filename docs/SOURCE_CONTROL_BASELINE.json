@@ -1,0 +1,57 @@
+{
+  "customers": {
+    "rows": 15000,
+    "distinct_nonblank_keys": 15000,
+    "blank_keys": 0,
+    "duplicate_key_rows": 0,
+    "totals": {}
+  },
+  "sales": {
+    "rows": 60000,
+    "distinct_nonblank_keys": 59972,
+    "blank_keys": 0,
+    "duplicate_key_rows": 28,
+    "totals": {
+      "NetSalesINR": "2001657449",
+      "GrossSalesINR": "2089316405",
+      "TaxAmountINR": "360298777"
+    },
+    "max_source_modified_utc": "2026-10-20T23:59:00Z",
+    "blank_source_modified_utc": 0
+  },
+  "inventory": {
+    "rows": 7500,
+    "distinct_nonblank_keys": 7500,
+    "blank_keys": 0,
+    "duplicate_key_rows": 0,
+    "totals": {
+      "OnHandQty": "978782",
+      "ReservedQty": "157545"
+    },
+    "max_source_modified_utc": "2026-10-20T09:59:00Z",
+    "blank_source_modified_utc": 0
+  },
+  "purchase_orders": {
+    "rows": 5000,
+    "distinct_nonblank_keys": 5000,
+    "blank_keys": 0,
+    "duplicate_key_rows": 0,
+    "totals": {
+      "OrderQty": "732202",
+      "ReceivedQty": "565654"
+    },
+    "max_source_modified_utc": "2026-10-20T23:59:00Z",
+    "blank_source_modified_utc": 0
+  },
+  "shipments": {
+    "rows": 15000,
+    "distinct_nonblank_keys": 15000,
+    "blank_keys": 0,
+    "duplicate_key_rows": 0,
+    "totals": {
+      "FreightCostINR": "21474790"
+    },
+    "max_source_modified_utc": "2026-10-20T23:59:00Z",
+    "blank_source_modified_utc": 0
+  }
+}
