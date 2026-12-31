@@ -1,6 +1,6 @@
 # Report Visual and Decision Catalog
 
-As of 30 December 2026, the live Fabric report has nine pages. The checked-in PBIP has eight; its ninth planning page still needs a service export and sync. The live report's budget page uses explicit DAX measures. Desktop opening of the latest PBIP remains unverified.
+As of 30 December 2026, the live Fabric report and checked-in PBIP both have nine pages. The live report's budget page uses explicit DAX measures. Desktop opening of the latest PBIP remains unverified.
 
 ## 1. Executive Overview
 
@@ -142,7 +142,7 @@ Primary decision: assess whether the simple seasonal baseline is suitable for fu
 | Clustered bar | Region, Budget Revenue INR | Compare regional revenue targets |
 | Text note | Budget period and actual-sales cutoff | Prevent an invalid actual-versus-budget comparison |
 
-The live page was saved and reopened in Viewing mode on 30 December 2026. Its four KPI cards and two charts rendered after the gross profit format correction and report-field rebind. The budget covers January–December 2026; actual sales in the model end 28 December 2025. No actual-versus-budget variance is shown. `StoreID=ALL` identifies the aggregate planning scope. The live page has not yet been copied into the checked-in PBIP.
+The live page was saved and reopened in Viewing mode on 30 December 2026, then checked again after the 31 December transformation pipeline run. Its four KPI cards and two charts rendered after the gross profit format correction and report-field rebind. The budget covers January–December 2026; actual sales in the model end 28 December 2025. No actual-versus-budget variance is shown. `StoreID=ALL` identifies the aggregate planning scope. The page definition was copied from a live-connected service export into the PBIP. The export also contains an empty text box that displays no content. The PBIP opened in Desktop with nine pages and both budget charts rendered, but the four KPI cards were blank in the observed Desktop session; this remains a validation issue.
 
 Primary decision: review the size and timing of 2026 revenue and margin targets and compare regional planning allocations. Reconcile the plan to current actuals only after a suitable 2026 actual-sales source is available.
 
