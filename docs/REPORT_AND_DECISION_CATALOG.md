@@ -1,6 +1,6 @@
 # Report Visual and Decision Catalog
 
-As of 30 December 2026, the live Fabric report and checked-in PBIP both have nine pages. The live report's budget page uses explicit DAX measures. Desktop opening of the latest PBIP remains unverified.
+As of 1 January 2027, the live Fabric report and checked-in PBIP both have ten pages. The report uses explicit DAX measures. The updated ten-page PBIP has not yet been checked in Desktop.
 
 ## 1. Executive Overview
 
@@ -91,7 +91,8 @@ Primary decision: classify strategic suppliers, place low-performing suppliers o
 6. Use Sales Performance to compare revenue, margin, units, and channel contribution.
 7. Use Business Insights to compare supplier concentration, channel contribution, channel mix, and profitability.
 8. Use Sales Forecast Review to inspect the historical annual forecast method and its dated training window.
-9. Retain the same date context when comparing pages.
+9. Use Promotion Impact to compare attributed sales across named campaigns and promotion channels.
+10. Retain the same date context when comparing pages.
 
 ## 6. Sales Performance
 
@@ -145,6 +146,18 @@ Primary decision: assess whether the simple seasonal baseline is suitable for fu
 The live page was saved and reopened in Viewing mode on 30 December 2026, then checked again after the 31 December transformation pipeline run. Its four KPI cards and two charts rendered after the gross profit format correction and report-field rebind. The budget covers January–December 2026; actual sales in the model end 28 December 2025. No actual-versus-budget variance is shown. `StoreID=ALL` identifies the aggregate planning scope. The page definition was copied from a live-connected service export into the PBIP. The export also contains an empty text box that displays no content. The PBIP opened in Desktop with nine pages and both budget charts rendered, but the four KPI cards were blank in the observed Desktop session; this remains a validation issue.
 
 Primary decision: review the size and timing of 2026 revenue and margin targets and compare regional planning allocations. Reconcile the plan to current actuals only after a suitable 2026 actual-sales source is available.
+
+## 10. Promotion Impact — historical attributed sales
+
+| Visual | Fields or measure | Decision supported |
+|---|---|---|
+| Clustered bar | PromotionName, Net Sales | Compare sales attributed to named campaigns |
+| Clustered column | Promotion Channel, Net Sales | Compare Web, Mobile App, Store, and Marketplace promotion channels |
+| Text note | Page scope | Explain that unassigned sales are excluded from both charts |
+
+Both charts use the explicit `Net Sales` measure and exclude blank promotion dimension values at the visual level. In the saved service view, the four named channels summed to ₹496.33m versus ₹1,502.57m with no promotion assignment. This measures attribution in the 2023–2025 synthetic history, not the causal effect of a promotion. The page was saved and verified in Viewing mode; its three definition files were copied from a live-connected export into the PBIP. Desktop rendering of this tenth page remains unverified.
+
+Primary decision: identify campaigns and promotion channels worth a deeper margin and cost review. A campaign return-on-investment decision would also need campaign spend and a credible baseline.
 
 ## Decision thresholds to agree with the business
 
