@@ -10,11 +10,11 @@
 
 ## Refresh and validate
 
-**Current project gate (30 December 2026):** All six Bronze copy activities, including the Excel monthly budget, completed successfully in a manual run. The budget was staged, promoted to `gold.fact_monthly_budget`, added to the Direct Lake model, and plotted on a dedicated report page. The four operational Silver/Gold stage tables still have 98 rule violations across 76 source records, so they have not replaced their serving tables. The Bronze and transformation pipelines remain separate manual runs; no production schedule or automatic end-to-end trigger has been validated.
+**Current project gate (2 January 2027):** All six Bronze copy activities, including the Excel monthly budget, completed successfully in a manual run. The budget was staged, promoted to `gold.fact_monthly_budget`, added to the Direct Lake model, and plotted on a dedicated report page. The promotion Blob copy job is now included in the transformation pipeline, immediately before the promotion notebook. The notebook requires a generated `data_*.json` copy in `Files/api` modified within the preceding hour, with one unambiguous newest file and an expected size. The four operational Silver/Gold stage tables still have 98 rule violations across 76 source records, so they have not replaced their serving tables. The Bronze and transformation pipelines remain separate manual runs; no production schedule or automatic end-to-end trigger has been validated. See `VALIDATION_RESULTS.md` for the latest six-step run outcome.
 
-1. Run the Bronze ingestion pipelines for the intended sources.
-2. Run Silver transformations and review pipeline/notebook results.
-3. Run Gold aggregations and confirm row counts.
+1. Run `pl_ingest_northstar` when the six Bronze sources need a new snapshot; confirm each activity's row count and gateway availability.
+2. Run `pl_transform_northstar`: operational Silver stage → DQ gate → operational Gold stage → budget stage and promotion → promotion Blob copy → promotion notebook. The final notebook must follow the copy within one hour.
+3. Review the operational DQ exceptions and staged Gold counts. Do not promote the four operational serving tables until the 98 rule violations have an agreed treatment.
 4. Refresh or reopen the Direct Lake semantic model.
 5. Validate representative totals before reviewing the report.
 6. Test report slicers, page navigation, and at least one supplier-level cross-check.

@@ -1,11 +1,27 @@
 # NorthStar Retail: normalize the supplied simulated promotions API payload.
-# Attach lh_northstar. Upload the original synthetic promotions.json to
-# Files/api/promotions.json before running. This is a static API simulation,
-# not a live REST call or an automated refresh.
+# Attach lh_northstar. The preceding Copy job activity writes a generated
+# data_*.json file under Files/api. Require a fresh, unambiguous copy so a
+# pipeline run cannot silently reuse the older hand-renamed promotions.json.
+# This remains a static API simulation, not a live REST call.
 
 from pyspark.sql import functions as F
 
-SOURCE = "Files/api/promotions.json"
+# Spark's binaryFile reader supplies path, modificationTime and length for
+# each copied file. These JSON payloads are small (about 11 KiB).
+recent_copies = (spark.read.format("binaryFile")
+    .option("pathGlobFilter", "data_*.json")
+    .load("Files/api")
+    .select("path", "modificationTime", "length")
+    .filter(F.col("modificationTime") >= F.current_timestamp() - F.expr("INTERVAL 60 MINUTES"))
+    .orderBy(F.desc("modificationTime"), F.desc("path"))
+    .limit(2)
+    .collect())
+assert recent_copies, "No promotion copy from the last 60 minutes; run the Blob Copy job first"
+assert len(recent_copies) == 1 or recent_copies[0].modificationTime > recent_copies[1].modificationTime, \
+    "Multiple promotion copies share the latest timestamp; select one explicitly"
+assert 0 < recent_copies[0].length <= 100_000, "Promotion copy is empty or unexpectedly large"
+SOURCE = recent_copies[0].path
+print(f"Using copied promotion file: {SOURCE}")
 spark.sql("CREATE SCHEMA IF NOT EXISTS bronze")
 spark.sql("CREATE SCHEMA IF NOT EXISTS silver")
 spark.sql("CREATE SCHEMA IF NOT EXISTS gold")
