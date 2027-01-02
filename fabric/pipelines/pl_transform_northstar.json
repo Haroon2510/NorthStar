@@ -1,0 +1,159 @@
+{
+  "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "CopyJob FabricUser": {
+      "type": "string"
+    }
+  },
+  "variables": {},
+  "resources": [
+    {
+      "name": "pl_transform_northstar",
+      "type": "pipelines",
+      "apiVersion": "2018-06-01",
+      "properties": {
+        "activities": [
+          {
+            "name": "silver_operational_stage",
+            "type": "TridentNotebook",
+            "dependsOn": [],
+            "policy": {
+              "timeout": "0.12:00:00",
+              "retry": 0,
+              "retryIntervalInSeconds": 30,
+              "secureOutput": false,
+              "secureInput": false
+            },
+            "typeProperties": {
+              "notebookId": "3e8e42a0-fdf8-4190-aa01-567b538a0870",
+              "workspaceId": "f701184c-de91-4581-9f39-ab4bb502a434"
+            }
+          },
+          {
+            "name": "operational_dq_gate",
+            "type": "TridentNotebook",
+            "dependsOn": [
+              {
+                "activity": "silver_operational_stage",
+                "dependencyConditions": [
+                  "Succeeded"
+                ]
+              }
+            ],
+            "policy": {
+              "timeout": "0.12:00:00",
+              "retry": 0,
+              "retryIntervalInSeconds": 30,
+              "secureOutput": false,
+              "secureInput": false
+            },
+            "typeProperties": {
+              "notebookId": "b4143702-e5f1-43f6-af2d-d10309595d93",
+              "workspaceId": "f701184c-de91-4581-9f39-ab4bb502a434"
+            }
+          },
+          {
+            "name": "gold_operational_stage",
+            "type": "TridentNotebook",
+            "dependsOn": [
+              {
+                "activity": "operational_dq_gate",
+                "dependencyConditions": [
+                  "Succeeded"
+                ]
+              }
+            ],
+            "policy": {
+              "timeout": "0.12:00:00",
+              "retry": 0,
+              "retryIntervalInSeconds": 30,
+              "secureOutput": false,
+              "secureInput": false
+            },
+            "typeProperties": {
+              "notebookId": "98b2c457-cf87-4c73-96d9-c3b9110c9ffb",
+              "workspaceId": "f701184c-de91-4581-9f39-ab4bb502a434"
+            }
+          },
+          {
+            "name": "budget_stage_and_promote",
+            "type": "TridentNotebook",
+            "dependsOn": [
+              {
+                "activity": "gold_operational_stage",
+                "dependencyConditions": [
+                  "Succeeded"
+                ]
+              }
+            ],
+            "policy": {
+              "timeout": "0.12:00:00",
+              "retry": 0,
+              "retryIntervalInSeconds": 30,
+              "secureOutput": false,
+              "secureInput": false
+            },
+            "typeProperties": {
+              "notebookId": "a2e6d641-145d-4a4e-8eb8-c7c05f6e10c3",
+              "workspaceId": "f701184c-de91-4581-9f39-ab4bb502a434"
+            }
+          },
+          {
+            "name": "promotions_reference",
+            "type": "TridentNotebook",
+            "dependsOn": [
+              {
+                "activity": "promotions_blob_copy",
+                "dependencyConditions": [
+                  "Succeeded"
+                ]
+              }
+            ],
+            "policy": {
+              "timeout": "0.12:00:00",
+              "retry": 0,
+              "retryIntervalInSeconds": 30,
+              "secureOutput": false,
+              "secureInput": false
+            },
+            "typeProperties": {
+              "notebookId": "9e1cf751-6735-4010-b406-57faf0f535c0",
+              "workspaceId": "f701184c-de91-4581-9f39-ab4bb502a434"
+            }
+          },
+          {
+            "name": "promotions_blob_copy",
+            "type": "InvokeCopyJob",
+            "dependsOn": [
+              {
+                "activity": "budget_stage_and_promote",
+                "dependencyConditions": [
+                  "Succeeded"
+                ]
+              }
+            ],
+            "policy": {
+              "timeout": "0.12:00:00",
+              "retry": 0,
+              "retryIntervalInSeconds": 30,
+              "secureOutput": false,
+              "secureInput": false
+            },
+            "typeProperties": {
+              "copyJobId": "6501f4ba-40ef-4169-8dc7-87bdf5592886",
+              "workspaceId": "f701184c-de91-4581-9f39-ab4bb502a434",
+              "operationType": "RunCopyJob"
+            },
+            "externalReferences": {
+              "connection": "[parameters('CopyJob FabricUser')]"
+            }
+          }
+        ],
+        "lastModifiedByObjectId": "c33d88ed-3752-47eb-8f71-21fa7b84a9f6",
+        "lastPublishTime": "2027-01-02T05:52:57Z"
+      },
+      "dependsOn": []
+    }
+  ]
+}

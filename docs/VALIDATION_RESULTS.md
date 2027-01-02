@@ -284,3 +284,22 @@ The live `07_promotions_reference` notebook was updated to read the newest gener
 Manual pipeline run `a41a10ce-747f-4faa-9ef1-ac690fd7837f` finished **Succeeded**. All six success-linked activities showed **Succeeded**: `silver_operational_stage` (2m15s), `operational_dq_gate` (1m06s), `gold_operational_stage` (2m21s), `budget_stage_and_promote` (2m38s), `promotions_blob_copy` (35s), and `promotions_reference` (50s). The final notebook activity output separately reported `runStatus: Succeeded`, no error, and notebook run ID `1db8f78f-4fd3-44aa-b0e0-ed3ba473d5ba`. After refreshing the Lakehouse file view, `Files/api` showed three files, including the new generated `data_ee181e69-09d3-418d-8836-dfe8dadd2a47_309656bd-adcc-412b-878f-0d84d6b4c0b4.json` modified at 11:37:18 AM, ahead of the notebook start at 11:37:36 AM.
 
 The saved **Promotion Impact** report was reopened and its visuals refreshed. The named campaign bars rendered; the channel chart remained Web ₹129,516,913, Mobile App ₹123,847,218, Store ₹123,687,625, and Marketplace ₹119,282,658. This is a targeted report regression check. The source JSON content was unchanged, so stable values were expected. The operational 98 DQ violations remain under review; the four operational serving tables were not promoted. Bronze ingestion is still a separate manual pipeline, and there is no production schedule or end-to-end trigger. Azure SQL serverless was not manually changed. Azure subsequently showed F2 `northstarfabricf2` **Paused** with a **Resume** button.
+
+## First complete manual orchestration run — 2 January 2027
+
+The F2 capacity was resumed and verified **Active**. In `NorthStar-Fabric-DEV`, `pl_orchestrate_northstar` was created with two Fabric **Invoke Pipeline** activities: `bronze_ingest` invokes `pl_ingest_northstar` and waits for completion; its **Succeeded** output leads to `transform_and_publish`, which invokes `pl_transform_northstar` and waits for completion. Both use the `FabricDataPipelines FabricUser` connection and the same workspace. Pipeline validation found **no errors**, and the save succeeded. The exported template confirms the success dependency and both child pipeline IDs; all three live pipeline definitions were exported to `fabric/pipelines/` as JSON templates without credentials.
+
+Manual parent run `9015f736-0e6f-4886-a7b0-a52324c7779a` finished **Succeeded**. Its two activities both showed **Succeeded**: `bronze_ingest` (1m26s) and `transform_and_publish` (9m38s). The Bronze child run `9e4929d7-ab69-40de-b2c4-188a14be6703` finished **Succeeded** from 9:14:45 PM to 9:15:57 PM local time. Each of its six activities showed **Succeeded** and the individual outputs showed no errors:
+
+| Bronze activity | Rows read | Rows copied |
+|---|---:|---:|
+| Blob customers | 15,000 | 15,000 |
+| Blob sales | 60,000 | 60,000 |
+| Azure SQL inventory | 7,500 | 7,500 |
+| Azure SQL purchase orders | 5,000 | 5,000 |
+| Local SQL Server shipments | 15,000 | 15,000 |
+| Local Excel monthly budget | 1,920 | 1,920 |
+
+These outputs total **104,420** Bronze rows copied. The transform child run `bd650f01-cd04-4d9c-b356-338b65c64dc2` finished **Succeeded** from 9:16:05 PM to 9:25:16 PM local time. All six activities showed **Succeeded**: `silver_operational_stage` (2m22s), `operational_dq_gate` (2m07s), `gold_operational_stage` (2m06s), `budget_stage_and_promote` (1m05s), `promotions_blob_copy` (35s), and `promotions_reference` (50s). This validates sequential execution and child success, not resolution of the 98 known operational rule violations or promotion of those four staged operational tables.
+
+After the run, the service report's **Promotion Impact** page rendered campaign and channel charts; **2026 Budget Plan** rendered four KPI cards (₹5.70bn revenue, ₹269.19m freight, ₹1.71bn gross profit, 29.95% margin) and its two charts; **Sales Performance** rendered five KPI cards (2.00bn sales, 33.90% margin, 168K net units, 60K lines, 677.58M gross margin) and both charts. This is a targeted report regression, not a full page-by-page or Desktop test. The source snapshot remains historical and the promotions payload remains a static API simulation. No recurring schedule was configured. Azure subsequently showed F2 `northstarfabricf2` **Paused** with a **Resume** button; Azure SQL serverless settings were not changed.

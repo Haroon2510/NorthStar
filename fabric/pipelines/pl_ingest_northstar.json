@@ -1,0 +1,1275 @@
+{
+  "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "con_blob_northstar_raw": {
+      "type": "string"
+    },
+    "lh_northstar": {
+      "type": "string"
+    },
+    "con_excel_northstar_planning": {
+      "type": "string"
+    },
+    "con_sqlserver_northstar_ops": {
+      "type": "string"
+    },
+    "con_azuresql_northstar_dev": {
+      "type": "string"
+    }
+  },
+  "variables": {},
+  "resources": [
+    {
+      "name": "pl_ingest_northstar",
+      "type": "pipelines",
+      "apiVersion": "2018-06-01",
+      "properties": {
+        "activities": [
+          {
+            "name": "Copy_Blob_Customers_To_Bronze",
+            "type": "Copy",
+            "dependsOn": [],
+            "policy": {
+              "timeout": "0.12:00:00",
+              "retry": 0,
+              "retryIntervalInSeconds": 30,
+              "secureOutput": false,
+              "secureInput": false
+            },
+            "typeProperties": {
+              "source": {
+                "type": "DelimitedTextSource",
+                "storeSettings": {
+                  "type": "AzureBlobStorageReadSettings",
+                  "recursive": true,
+                  "enablePartitionDiscovery": false
+                },
+                "formatSettings": {
+                  "type": "DelimitedTextReadSettings"
+                },
+                "datasetSettings": {
+                  "annotations": [],
+                  "type": "DelimitedText",
+                  "typeProperties": {
+                    "location": {
+                      "type": "AzureBlobStorageLocation",
+                      "fileName": "customers.csv",
+                      "container": "northstar-raw"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                  },
+                  "schema": [],
+                  "externalReferences": {
+                    "connection": "[parameters('con_blob_northstar_raw')]"
+                  }
+                }
+              },
+              "sink": {
+                "type": "LakehouseTableSink",
+                "tableActionOption": "OverwriteSchema",
+                "partitionOption": "None",
+                "applyVOrder": false,
+                "enableTimestampNtz": false,
+                "datasetSettings": {
+                  "annotations": [],
+                  "linkedService": {
+                    "name": "lh_northstar",
+                    "properties": {
+                      "annotations": [],
+                      "type": "Lakehouse",
+                      "typeProperties": {
+                        "workspaceId": "f701184c-de91-4581-9f39-ab4bb502a434",
+                        "artifactId": "[parameters('lh_northstar')]",
+                        "rootFolder": "Tables"
+                      }
+                    }
+                  },
+                  "type": "LakehouseTable",
+                  "schema": [],
+                  "typeProperties": {
+                    "schema": "bronze",
+                    "table": "customers_raw"
+                  }
+                }
+              },
+              "enableStaging": false,
+              "translator": {
+                "type": "TabularTranslator",
+                "mappings": [
+                  {
+                    "source": {
+                      "name": "CustomerID",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "CustomerID",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "CustomerSegment",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "CustomerSegment",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "City",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "City",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "State",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "State",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "Region",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "Region",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "JoinDate",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "JoinDate",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "LoyaltyTier",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "LoyaltyTier",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "MarketingConsent",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "MarketingConsent",
+                      "physicalType": "string"
+                    }
+                  }
+                ],
+                "typeConversion": true,
+                "typeConversionSettings": {
+                  "allowDataTruncation": true,
+                  "treatBooleanAsNumber": false
+                }
+              }
+            }
+          },
+          {
+            "name": "Copy_Blob_Sales_To_Bronze",
+            "type": "Copy",
+            "dependsOn": [],
+            "policy": {
+              "timeout": "0.12:00:00",
+              "retry": 0,
+              "retryIntervalInSeconds": 30,
+              "secureOutput": false,
+              "secureInput": false
+            },
+            "typeProperties": {
+              "source": {
+                "type": "DelimitedTextSource",
+                "storeSettings": {
+                  "type": "AzureBlobStorageReadSettings",
+                  "recursive": true,
+                  "enablePartitionDiscovery": false
+                },
+                "formatSettings": {
+                  "type": "DelimitedTextReadSettings"
+                },
+                "datasetSettings": {
+                  "annotations": [],
+                  "type": "DelimitedText",
+                  "typeProperties": {
+                    "location": {
+                      "type": "AzureBlobStorageLocation",
+                      "fileName": "sales_all_2023_2025.csv",
+                      "folderPath": "sales",
+                      "container": "northstar-raw"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                  },
+                  "schema": [],
+                  "externalReferences": {
+                    "connection": "[parameters('con_blob_northstar_raw')]"
+                  }
+                }
+              },
+              "sink": {
+                "type": "LakehouseTableSink",
+                "tableActionOption": "OverwriteSchema",
+                "partitionOption": "None",
+                "applyVOrder": false,
+                "enableTimestampNtz": false,
+                "datasetSettings": {
+                  "annotations": [],
+                  "linkedService": {
+                    "name": "lh_northstar",
+                    "properties": {
+                      "annotations": [],
+                      "type": "Lakehouse",
+                      "typeProperties": {
+                        "workspaceId": "f701184c-de91-4581-9f39-ab4bb502a434",
+                        "artifactId": "[parameters('lh_northstar')]",
+                        "rootFolder": "Tables"
+                      }
+                    }
+                  },
+                  "type": "LakehouseTable",
+                  "schema": [],
+                  "typeProperties": {
+                    "schema": "bronze",
+                    "table": "sales_raw"
+                  }
+                }
+              },
+              "enableStaging": false,
+              "translator": {
+                "type": "TabularTranslator",
+                "mappings": [
+                  {
+                    "source": {
+                      "name": "SalesLineID",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "SalesLineID",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "OrderID",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "OrderID",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "OrderDate",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "OrderDate",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "ProductID",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "ProductID",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "StoreID",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "StoreID",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "Channel",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "Channel",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "CustomerID",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "CustomerID",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "Quantity",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "Quantity",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "UnitPriceINR",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "UnitPriceINR",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "DiscountPct",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "DiscountPct",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "GrossSalesINR",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "GrossSalesINR",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "NetSalesINR",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "NetSalesINR",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "TaxAmountINR",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "TaxAmountINR",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "UnitCostINR",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "UnitCostINR",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "PromotionCode",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "PromotionCode",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "SourceModifiedUTC",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "SourceModifiedUTC",
+                      "physicalType": "string"
+                    }
+                  }
+                ],
+                "typeConversion": true,
+                "typeConversionSettings": {
+                  "allowDataTruncation": true,
+                  "treatBooleanAsNumber": false
+                }
+              }
+            }
+          },
+          {
+            "name": "Copy_Excel_MonthlyBudget_To_Bronze",
+            "type": "Copy",
+            "dependsOn": [],
+            "policy": {
+              "timeout": "0.12:00:00",
+              "retry": 0,
+              "retryIntervalInSeconds": 30,
+              "secureOutput": false,
+              "secureInput": false
+            },
+            "typeProperties": {
+              "source": {
+                "type": "ExcelSource",
+                "storeSettings": {
+                  "type": "FileServerReadSettings",
+                  "recursive": false,
+                  "enablePartitionDiscovery": false
+                },
+                "datasetSettings": {
+                  "annotations": [],
+                  "type": "Excel",
+                  "typeProperties": {
+                    "sheetName": "Monthly Budget",
+                    "location": {
+                      "type": "FileServerLocation",
+                      "fileName": "NorthStar_Monthly_Budget_ExcelResaved.xlsx"
+                    },
+                    "firstRowAsHeader": true
+                  },
+                  "schema": [],
+                  "externalReferences": {
+                    "connection": "[parameters('con_excel_northstar_planning')]"
+                  }
+                }
+              },
+              "sink": {
+                "type": "LakehouseTableSink",
+                "tableActionOption": "OverwriteSchema",
+                "partitionOption": "None",
+                "applyVOrder": false,
+                "enableTimestampNtz": false,
+                "datasetSettings": {
+                  "annotations": [],
+                  "linkedService": {
+                    "name": "lh_northstar",
+                    "properties": {
+                      "annotations": [],
+                      "type": "Lakehouse",
+                      "typeProperties": {
+                        "workspaceId": "f701184c-de91-4581-9f39-ab4bb502a434",
+                        "artifactId": "[parameters('lh_northstar')]",
+                        "rootFolder": "Tables"
+                      }
+                    }
+                  },
+                  "type": "LakehouseTable",
+                  "schema": [],
+                  "typeProperties": {
+                    "schema": "bronze",
+                    "table": "monthly_budget_raw"
+                  }
+                }
+              },
+              "enableStaging": false,
+              "translator": {
+                "type": "TabularTranslator",
+                "mappings": [
+                  {
+                    "source": {
+                      "name": "Month",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "Month",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "Region",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "Region",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "StoreID",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "StoreID",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "Channel",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "Channel",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "Category",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "Category",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "RevenueBudgetINR",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "RevenueBudgetINR",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "GrossMarginPctTarget",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "GrossMarginPctTarget",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "InventoryTurnTarget",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "InventoryTurnTarget",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "FreightBudgetINR",
+                      "type": "String",
+                      "physicalType": "String"
+                    },
+                    "sink": {
+                      "name": "FreightBudgetINR",
+                      "physicalType": "string"
+                    }
+                  }
+                ],
+                "typeConversion": true,
+                "typeConversionSettings": {
+                  "allowDataTruncation": true,
+                  "treatBooleanAsNumber": false
+                }
+              }
+            }
+          },
+          {
+            "name": "Copy_SQLServer_Shipments_To_Bronze",
+            "type": "Copy",
+            "dependsOn": [],
+            "policy": {
+              "timeout": "0.12:00:00",
+              "retry": 0,
+              "retryIntervalInSeconds": 30,
+              "secureOutput": false,
+              "secureInput": false
+            },
+            "typeProperties": {
+              "source": {
+                "type": "SqlServerSource",
+                "queryTimeout": "02:00:00",
+                "partitionOption": "None",
+                "datasetSettings": {
+                  "annotations": [],
+                  "type": "SqlServerTable",
+                  "schema": [],
+                  "typeProperties": {
+                    "schema": "dbo",
+                    "table": "ShipmentOperations",
+                    "database": "NorthStarOps"
+                  },
+                  "externalReferences": {
+                    "connection": "[parameters('con_sqlserver_northstar_ops')]"
+                  }
+                }
+              },
+              "sink": {
+                "type": "LakehouseTableSink",
+                "tableActionOption": "OverwriteSchema",
+                "partitionOption": "None",
+                "applyVOrder": false,
+                "enableTimestampNtz": false,
+                "datasetSettings": {
+                  "annotations": [],
+                  "linkedService": {
+                    "name": "lh_northstar",
+                    "properties": {
+                      "annotations": [],
+                      "type": "Lakehouse",
+                      "typeProperties": {
+                        "workspaceId": "f701184c-de91-4581-9f39-ab4bb502a434",
+                        "artifactId": "[parameters('lh_northstar')]",
+                        "rootFolder": "Tables"
+                      }
+                    }
+                  },
+                  "type": "LakehouseTable",
+                  "schema": [],
+                  "typeProperties": {
+                    "schema": "bronze",
+                    "table": "shipments_raw"
+                  }
+                }
+              },
+              "enableStaging": false,
+              "translator": {
+                "type": "TabularTranslator",
+                "mappings": [
+                  {
+                    "source": {
+                      "name": "ShipmentID",
+                      "type": "String",
+                      "physicalType": "nvarchar",
+                      "length": "50"
+                    },
+                    "sink": {
+                      "name": "ShipmentID",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "OrderID",
+                      "type": "String",
+                      "physicalType": "nvarchar",
+                      "length": "50"
+                    },
+                    "sink": {
+                      "name": "OrderID",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "SupplierName",
+                      "type": "String",
+                      "physicalType": "nvarchar",
+                      "length": "50"
+                    },
+                    "sink": {
+                      "name": "SupplierName",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "ShipDate",
+                      "type": "Date",
+                      "physicalType": "date"
+                    },
+                    "sink": {
+                      "name": "ShipDate",
+                      "physicalType": "date"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "PromisedDate",
+                      "type": "Date",
+                      "physicalType": "date"
+                    },
+                    "sink": {
+                      "name": "PromisedDate",
+                      "physicalType": "date"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "DeliveredDate",
+                      "type": "Date",
+                      "physicalType": "date"
+                    },
+                    "sink": {
+                      "name": "DeliveredDate",
+                      "physicalType": "date"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "Carrier",
+                      "type": "String",
+                      "physicalType": "nvarchar",
+                      "length": "50"
+                    },
+                    "sink": {
+                      "name": "Carrier",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "ShipmentStatus",
+                      "type": "String",
+                      "physicalType": "nvarchar",
+                      "length": "50"
+                    },
+                    "sink": {
+                      "name": "ShipmentStatus",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "FreightCostINR",
+                      "type": "Int32",
+                      "physicalType": "int"
+                    },
+                    "sink": {
+                      "name": "FreightCostINR",
+                      "physicalType": "integer"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "ReturnFlag",
+                      "type": "Boolean",
+                      "physicalType": "bit"
+                    },
+                    "sink": {
+                      "name": "ReturnFlag",
+                      "physicalType": "boolean"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "ReturnReason",
+                      "type": "String",
+                      "physicalType": "nvarchar",
+                      "length": "50"
+                    },
+                    "sink": {
+                      "name": "ReturnReason",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "ModifiedUTC",
+                      "type": "String",
+                      "physicalType": "nvarchar",
+                      "length": "50"
+                    },
+                    "sink": {
+                      "name": "ModifiedUTC",
+                      "physicalType": "string"
+                    }
+                  }
+                ],
+                "typeConversion": true,
+                "typeConversionSettings": {
+                  "allowDataTruncation": true,
+                  "treatBooleanAsNumber": false
+                }
+              }
+            }
+          },
+          {
+            "name": "Snapshot_AzureSQL_Inventory_To_Bronze",
+            "type": "Copy",
+            "dependsOn": [],
+            "policy": {
+              "timeout": "0.12:00:00",
+              "retry": 0,
+              "retryIntervalInSeconds": 30,
+              "secureOutput": false,
+              "secureInput": false
+            },
+            "typeProperties": {
+              "source": {
+                "type": "AzureSqlSource",
+                "queryTimeout": "02:00:00",
+                "partitionOption": "None",
+                "datasetSettings": {
+                  "annotations": [],
+                  "type": "AzureSqlTable",
+                  "schema": [],
+                  "typeProperties": {
+                    "schema": "dbo",
+                    "table": "InventoryLive",
+                    "database": "northstar-db-dev"
+                  },
+                  "externalReferences": {
+                    "connection": "[parameters('con_azuresql_northstar_dev')]"
+                  }
+                }
+              },
+              "sink": {
+                "type": "LakehouseTableSink",
+                "tableActionOption": "OverwriteSchema",
+                "partitionOption": "None",
+                "applyVOrder": false,
+                "enableTimestampNtz": false,
+                "datasetSettings": {
+                  "annotations": [],
+                  "linkedService": {
+                    "name": "lh_northstar",
+                    "properties": {
+                      "annotations": [],
+                      "type": "Lakehouse",
+                      "typeProperties": {
+                        "workspaceId": "f701184c-de91-4581-9f39-ab4bb502a434",
+                        "artifactId": "[parameters('lh_northstar')]",
+                        "rootFolder": "Tables"
+                      }
+                    }
+                  },
+                  "type": "LakehouseTable",
+                  "schema": [],
+                  "typeProperties": {
+                    "schema": "bronze",
+                    "table": "inventory_live_raw"
+                  }
+                }
+              },
+              "enableStaging": false,
+              "translator": {
+                "type": "TabularTranslator",
+                "mappings": [
+                  {
+                    "source": {
+                      "name": "InventoryKey",
+                      "type": "String",
+                      "physicalType": "nvarchar",
+                      "length": "50"
+                    },
+                    "sink": {
+                      "name": "InventoryKey",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "SnapshotUTC",
+                      "type": "DateTime",
+                      "physicalType": "datetime"
+                    },
+                    "sink": {
+                      "name": "SnapshotUTC",
+                      "physicalType": "timestamp"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "ProductID",
+                      "type": "String",
+                      "physicalType": "nvarchar",
+                      "length": "50"
+                    },
+                    "sink": {
+                      "name": "ProductID",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "StoreID",
+                      "type": "String",
+                      "physicalType": "nvarchar",
+                      "length": "50"
+                    },
+                    "sink": {
+                      "name": "StoreID",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "OnHandQty",
+                      "type": "Int32",
+                      "physicalType": "int"
+                    },
+                    "sink": {
+                      "name": "OnHandQty",
+                      "physicalType": "integer"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "ReservedQty",
+                      "type": "Int32",
+                      "physicalType": "int"
+                    },
+                    "sink": {
+                      "name": "ReservedQty",
+                      "physicalType": "integer"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "AvailableQty",
+                      "type": "Int32",
+                      "physicalType": "int"
+                    },
+                    "sink": {
+                      "name": "AvailableQty",
+                      "physicalType": "integer"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "ReorderPoint",
+                      "type": "Int32",
+                      "physicalType": "int"
+                    },
+                    "sink": {
+                      "name": "ReorderPoint",
+                      "physicalType": "integer"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "LeadTimeDays",
+                      "type": "Int32",
+                      "physicalType": "int"
+                    },
+                    "sink": {
+                      "name": "LeadTimeDays",
+                      "physicalType": "integer"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "LastReceiptDate",
+                      "type": "Date",
+                      "physicalType": "date"
+                    },
+                    "sink": {
+                      "name": "LastReceiptDate",
+                      "physicalType": "date"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "UnitCostINR",
+                      "type": "Decimal",
+                      "physicalType": "decimal",
+                      "scale": 10,
+                      "precision": 18
+                    },
+                    "sink": {
+                      "name": "UnitCostINR",
+                      "physicalType": "decimal",
+                      "scale": 10,
+                      "precision": 18
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "ModifiedUTC",
+                      "type": "DateTime",
+                      "physicalType": "datetime"
+                    },
+                    "sink": {
+                      "name": "ModifiedUTC",
+                      "physicalType": "timestamp"
+                    }
+                  }
+                ],
+                "typeConversion": true,
+                "typeConversionSettings": {
+                  "allowDataTruncation": true,
+                  "treatBooleanAsNumber": false
+                }
+              }
+            }
+          },
+          {
+            "name": "Copy_AzureSQL_PO_To_Bronze",
+            "type": "Copy",
+            "dependsOn": [],
+            "policy": {
+              "timeout": "0.12:00:00",
+              "retry": 0,
+              "retryIntervalInSeconds": 30,
+              "secureOutput": false,
+              "secureInput": false
+            },
+            "typeProperties": {
+              "source": {
+                "type": "AzureSqlSource",
+                "queryTimeout": "02:00:00",
+                "partitionOption": "None",
+                "datasetSettings": {
+                  "annotations": [],
+                  "type": "AzureSqlTable",
+                  "schema": [],
+                  "typeProperties": {
+                    "schema": "dbo",
+                    "table": "SupplierPurchaseOrders",
+                    "database": "northstar-db-dev"
+                  },
+                  "externalReferences": {
+                    "connection": "[parameters('con_azuresql_northstar_dev')]"
+                  }
+                }
+              },
+              "sink": {
+                "type": "LakehouseTableSink",
+                "tableActionOption": "OverwriteSchema",
+                "partitionOption": "None",
+                "applyVOrder": false,
+                "enableTimestampNtz": false,
+                "datasetSettings": {
+                  "annotations": [],
+                  "linkedService": {
+                    "name": "lh_northstar",
+                    "properties": {
+                      "annotations": [],
+                      "type": "Lakehouse",
+                      "typeProperties": {
+                        "workspaceId": "f701184c-de91-4581-9f39-ab4bb502a434",
+                        "artifactId": "[parameters('lh_northstar')]",
+                        "rootFolder": "Tables"
+                      }
+                    }
+                  },
+                  "type": "LakehouseTable",
+                  "schema": [],
+                  "typeProperties": {
+                    "schema": "bronze",
+                    "table": "supplier_purchase_orders_raw"
+                  }
+                }
+              },
+              "enableStaging": false,
+              "translator": {
+                "type": "TabularTranslator",
+                "mappings": [
+                  {
+                    "source": {
+                      "name": "PurchaseOrderID",
+                      "type": "String",
+                      "physicalType": "nvarchar",
+                      "length": "50"
+                    },
+                    "sink": {
+                      "name": "PurchaseOrderID",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "SupplierName",
+                      "type": "String",
+                      "physicalType": "nvarchar",
+                      "length": "50"
+                    },
+                    "sink": {
+                      "name": "SupplierName",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "ProductID",
+                      "type": "String",
+                      "physicalType": "nvarchar",
+                      "length": "50"
+                    },
+                    "sink": {
+                      "name": "ProductID",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "StoreID",
+                      "type": "String",
+                      "physicalType": "nvarchar",
+                      "length": "50"
+                    },
+                    "sink": {
+                      "name": "StoreID",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "OrderDate",
+                      "type": "Date",
+                      "physicalType": "date"
+                    },
+                    "sink": {
+                      "name": "OrderDate",
+                      "physicalType": "date"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "ExpectedDate",
+                      "type": "Date",
+                      "physicalType": "date"
+                    },
+                    "sink": {
+                      "name": "ExpectedDate",
+                      "physicalType": "date"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "ReceivedDate",
+                      "type": "Date",
+                      "physicalType": "date"
+                    },
+                    "sink": {
+                      "name": "ReceivedDate",
+                      "physicalType": "date"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "OrderQty",
+                      "type": "Int32",
+                      "physicalType": "int"
+                    },
+                    "sink": {
+                      "name": "OrderQty",
+                      "physicalType": "integer"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "ReceivedQty",
+                      "type": "Int32",
+                      "physicalType": "int"
+                    },
+                    "sink": {
+                      "name": "ReceivedQty",
+                      "physicalType": "integer"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "UnitCostINR",
+                      "type": "Decimal",
+                      "physicalType": "decimal",
+                      "scale": 10,
+                      "precision": 18
+                    },
+                    "sink": {
+                      "name": "UnitCostINR",
+                      "physicalType": "decimal",
+                      "scale": 10,
+                      "precision": 18
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "POStatus",
+                      "type": "String",
+                      "physicalType": "nvarchar",
+                      "length": "50"
+                    },
+                    "sink": {
+                      "name": "POStatus",
+                      "physicalType": "string"
+                    }
+                  },
+                  {
+                    "source": {
+                      "name": "ModifiedUTC",
+                      "type": "DateTime",
+                      "physicalType": "datetime"
+                    },
+                    "sink": {
+                      "name": "ModifiedUTC",
+                      "physicalType": "timestamp"
+                    }
+                  }
+                ],
+                "typeConversion": true,
+                "typeConversionSettings": {
+                  "allowDataTruncation": true,
+                  "treatBooleanAsNumber": false
+                }
+              }
+            }
+          }
+        ],
+        "lastModifiedByObjectId": "c33d88ed-3752-47eb-8f71-21fa7b84a9f6",
+        "lastPublishTime": "2026-12-30T09:02:14Z"
+      },
+      "dependsOn": []
+    }
+  ]
+}

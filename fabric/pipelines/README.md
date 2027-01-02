@@ -1,0 +1,7 @@
+# NorthStar pipeline orchestration
+
+The three JSON files are Fabric-exported definitions of the live `pl_ingest_northstar`, `pl_transform_northstar`, and `pl_orchestrate_northstar` pipelines in `NorthStar-Fabric-DEV`. They capture the activity configuration and links, without storing connection credentials. The exported Bronze definition uses named references to the Blob, Lakehouse, Excel gateway, local SQL Server gateway, and Azure SQL connections; the transform definition references the promotions copy job and Fabric notebooks.
+
+The master pipeline invokes `pl_ingest_northstar` and waits for it to complete. Only after that activity succeeds does it invoke `pl_transform_northstar`, again waiting for completion. The Bronze child has six source activities; the transformation child has six activities ending in the simulated promotions-reference publication. The connection name in the template is a reference and must be mapped to a valid Fabric Data Pipelines connection when imported into another workspace. The child pipeline and workspace IDs are specific to DEV and must also be changed for a different workspace.
+
+Run the master manually while the F2 capacity and local data gateway are available. Check the parent run and both child runs before accepting an end-to-end refresh. No schedule is configured; a scheduled run would need a cost and gateway-availability plan. Importing these templates elsewhere requires mapping every connection and job/notebook reference and validating against that workspace.

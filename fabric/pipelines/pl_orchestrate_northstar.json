@@ -1,0 +1,75 @@
+{
+  "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "FabricDataPipelines FabricUser": {
+      "type": "string"
+    }
+  },
+  "variables": {},
+  "resources": [
+    {
+      "name": "pl_orchestrate_northstar",
+      "type": "pipelines",
+      "apiVersion": "2018-06-01",
+      "properties": {
+        "activities": [
+          {
+            "name": "bronze_ingest",
+            "type": "InvokePipeline",
+            "dependsOn": [],
+            "policy": {
+              "timeout": "0.12:00:00",
+              "retry": 0,
+              "retryIntervalInSeconds": 30,
+              "secureOutput": false,
+              "secureInput": false
+            },
+            "typeProperties": {
+              "waitOnCompletion": true,
+              "operationType": "InvokeFabricPipeline",
+              "pipelineId": "e6bb759c-cba1-4ab2-87ee-a312e598e024",
+              "workspaceId": "f701184c-de91-4581-9f39-ab4bb502a434",
+              "parameters": {}
+            },
+            "externalReferences": {
+              "connection": "[parameters('FabricDataPipelines FabricUser')]"
+            }
+          },
+          {
+            "name": "transform_and_publish",
+            "type": "InvokePipeline",
+            "dependsOn": [
+              {
+                "activity": "bronze_ingest",
+                "dependencyConditions": [
+                  "Succeeded"
+                ]
+              }
+            ],
+            "policy": {
+              "timeout": "0.12:00:00",
+              "retry": 0,
+              "retryIntervalInSeconds": 30,
+              "secureOutput": false,
+              "secureInput": false
+            },
+            "typeProperties": {
+              "waitOnCompletion": true,
+              "operationType": "InvokeFabricPipeline",
+              "pipelineId": "a047017a-5c19-47ac-b123-76212ecdef84",
+              "workspaceId": "f701184c-de91-4581-9f39-ab4bb502a434",
+              "parameters": {}
+            },
+            "externalReferences": {
+              "connection": "[parameters('FabricDataPipelines FabricUser')]"
+            }
+          }
+        ],
+        "lastModifiedByObjectId": "c33d88ed-3752-47eb-8f71-21fa7b84a9f6",
+        "lastPublishTime": "2027-01-02T15:40:05Z"
+      },
+      "dependsOn": []
+    }
+  ]
+}
